@@ -2,7 +2,7 @@
 <!--
   =====================================================================
    FIMEX : diagramme d'exigences de decision (DRD) infere du processus
-   BPMN « Instruction d'une demande FIMEX ».
+   BPMN « Traitement d'une demande FIMEX ».
 
    DMN 1.3 (OMG). Ouvrir avec CAMUNDA MODELER (onglet DRD) ou sur
    https://demo.bpmn.io/dmn. Rendu noir sur blanc, notation OMG :

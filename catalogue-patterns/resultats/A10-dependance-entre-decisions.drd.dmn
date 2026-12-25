@@ -3,26 +3,31 @@
              xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
              xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
              xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
              id="Definitions_D_pendance_entre_deux_d_cisions"
              name="Dépendance entre deux décisions"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.0">
-  <decision id="D1" name="Vérifier la complétude du dossier">
-    <informationRequirement id="ir1"><requiredInput href="#I1"/></informationRequirement>
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
+  <decision id="Decision_Tache_2" name="Vérifier la complétude du dossier">
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_4"/></informationRequirement>
   </decision>
-  <decision id="D2" name="Statuer sur l'agrément">
-    <informationRequirement id="ir2"><requiredDecision href="#D1"/></informationRequirement>
+  <decision id="Decision_Tache_10" name="Statuer sur l'agrément">
+    <extensionElements><bpmn2dmn:trace source="Tache_10" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_Tache_2"/></informationRequirement>
   </decision>
-  <inputData id="I1" name="Demande d'agrément"/>
+  <inputData id="InputData_Donnee_4" name="Demande d'agrément">
+    <extensionElements><bpmn2dmn:trace source="Donnee_4" pattern="P2"/></extensionElements>
+  </inputData>
   <dmndi:DMNDI>
     <dmndi:DMNDiagram id="DRD_D_pendance_entre_deux_d_cisions">
-      <dmndi:DMNShape id="s_D1" dmnElementRef="D1">
+      <dmndi:DMNShape id="s_Decision_Tache_2" dmnElementRef="Decision_Tache_2">
         <dc:Bounds x="80" y="230" width="202" height="80"/>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="s_D2" dmnElementRef="D2">
+      <dmndi:DMNShape id="s_Decision_Tache_10" dmnElementRef="Decision_Tache_10">
         <dc:Bounds x="91" y="40" width="180" height="80"/>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="s_I1" dmnElementRef="I1">
+      <dmndi:DMNShape id="s_InputData_Donnee_4" dmnElementRef="InputData_Donnee_4">
         <dc:Bounds x="114" y="430" width="135" height="60"/>
       </dmndi:DMNShape>
       <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">

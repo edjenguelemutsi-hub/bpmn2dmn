@@ -16,13 +16,13 @@
       "id": "Decision_Tache_2",
       "nom": "Vérifier la complétude du dossier",
       "origine": "Tache_2",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.76 (seuil 0.50), proche de « Vérifier l'admissibilité du dossier » (décision, similarité 0.76)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.66 (seuil 0.50), proche de « Consulter le dossier » (non décision, similarité 0.88)"
     },
     {
       "id": "Decision_Tache_10",
       "nom": "Statuer sur l'agrément",
       "origine": "Tache_10",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.36 (seuil 0.50), proche de « Imprimer l'étiquette du colis » (non décision, similarité 0.48)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.20 (seuil 0.50), proche de « Statuer sur la demande d'agrément » (décision, similarité 0.61)"
     }
   ],
   "inputs": [
@@ -53,14 +53,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_2": {
       "passerelle": "Dossier complet ?",

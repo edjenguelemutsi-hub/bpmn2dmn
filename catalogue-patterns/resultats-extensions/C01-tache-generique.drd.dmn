@@ -7,7 +7,7 @@
              id="Definitions_T_che_g_n_rique_devant_une_passerelle"
              name="Tâche générique devant une passerelle"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_4" name="Examiner la demande">
     <extensionElements><bpmn2dmn:trace source="Tache_4" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.81 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.88) ; tâche générique hors de la définition de référence, retenue par l'extension « definition-etendue »"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_6"/></informationRequirement>

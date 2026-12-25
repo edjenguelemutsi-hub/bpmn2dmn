@@ -2,17 +2,18 @@
 """
 Suite de tests du transformateur BPMN <-> DMN.
 
-    python -m unittest discover -s tests -v        (depuis transformateur/)
+    python -m unittest discover -s tests -v        (depuis la racine du dépôt)
 
 Fige :
-  - les résultats de référence de mes travaux (FIMEX arbitré, BPCO) ;
+  - les résultats de référence (FIMEX arbitré, BPCO) ;
   - les invariants formels sur tout Mf produit ;
   - la robustesse du parseur (namespaces, références pendantes,
     sous-processus, événements-frontière, associations inversées) ;
   - les fonctions de qualification kappa / omega / gamma et l'arbitrage ;
   - la sérialisation DMN relue à l'identique + DMNDI complet ;
-  - l'aller-retour T(T_inv(Mf)) = Mf ;
-  - une campagne générative (échantillon) avec oracle indépendant ;
+  - l'aller-retour T(T_inv(Mf)) = Mf sur des DRD produits par T ;
+  - une campagne générative (échantillon) avec un oracle calculé
+    séparément de l'algorithme ;
   - le déterminisme strict.
 """
 import os
@@ -36,9 +37,7 @@ from bpmn2dmn.validation import (comparer_a_oracle, equivalents,
                                  mesurer_decisions, verifier_dmn_serialise,
                                  verifier_invariants)
 
-# les deux modèles historiques, livrés dans le corpus (fimex.bpmn est la
-# copie exacte de sources-figures/rendu-bpmn-js/fimex.bpmn ; copd.bpmn
-# celle de prototype/corpus/copd.bpmn, mise en page BPMNDI en plus)
+# les deux modèles de référence du corpus
 FIMEX = os.path.join(RACINE, "corpus", "fimex.bpmn")
 COPD = os.path.join(RACINE, "corpus", "copd.bpmn")
 
@@ -53,8 +52,8 @@ ARBITRAGES_FIMEX = {
 
 
 class TestFimex(unittest.TestCase):
-    """Le cas d'étude FIMEX : résultats du premier prototype (sans arbitrage)
-    et du DRD de référence (avec arbitrages de l'expert)."""
+    """Le cas d'étude FIMEX, sans arbitrage puis avec les arbitrages de
+    l'expert (DRD de référence)."""
 
     @classmethod
     def setUpClass(cls):
@@ -84,7 +83,7 @@ class TestFimex(unittest.TestCase):
     def test_perimetre_expert(self):
         self.assertEqual(len(self.mf.a_confirmer), 10)
         self.assertEqual(len(self.mf.ecartes), 1)
-        self.assertEqual(self.mf.ecartes[0].objet, "Système e-GOV")
+        self.assertEqual(self.mf.ecartes[0].objet, "Système")
 
     def test_mesure_gold(self):
         m = mesurer_decisions([n.nom for n in self.mf.decisions],
@@ -118,7 +117,7 @@ class TestFimex(unittest.TestCase):
 
 
 class TestCopd(unittest.TestCase):
-    """Le second modèle du corpus historique (Bazhenova et al. 2019)."""
+    """Le modèle BPCO (Bazhenova et al. 2019)."""
 
     @classmethod
     def setUpClass(cls):
@@ -210,9 +209,9 @@ class TestParseur(unittest.TestCase):
                             for p in mf.a_confirmer))
 
     def test_boundary_beta(self):
-        """P3 : une frontière non interruptrice porteuse (message) produit
+        """P3 : une frontière non interruptive porteuse (message) produit
         une donnée « (optionnel) » ; une frontière non porteuse (minuterie)
-        ne produit rien — conformité stricte à la spécification."""
+        ne produit rien (conformité stricte à la spécification)."""
         gabarit = """<?xml version="1.0"?>
         <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
           <process id="p">
@@ -264,7 +263,7 @@ class TestParseur(unittest.TestCase):
 
 class TestQualification(unittest.TestCase):
     def test_omega(self):
-        self.assertEqual(omega("Système e-GOV"), "non")
+        self.assertEqual(omega("Système"), "non")
         self.assertEqual(omega("Plateforme en ligne"), "non")
         self.assertEqual(omega("Agent instructeur"), "indetermine")
         arb = Arbitrages.depuis_json({"ressources": {"Agent instructeur": "KS"}})
@@ -286,9 +285,11 @@ class TestQualification(unittest.TestCase):
             <userTask id="pos" name="Comité de traitement"/>
             <userTask id="rien" name="Saisir les observations"/>
             <exclusiveGateway id="g"/>
+            <endEvent id="fin"/>
             <sequenceFlow id="f1" sourceRef="lex" targetRef="pos"/>
             <sequenceFlow id="f2" sourceRef="pos" targetRef="g"/>
             <sequenceFlow id="f3" sourceRef="g" targetRef="rien"/>
+            <sequenceFlow id="f4" sourceRef="g" targetRef="fin"/>
           </process>
         </definitions>"""
         mi = parser_bpmn(xml, est_texte=True)
@@ -301,6 +302,30 @@ class TestQualification(unittest.TestCase):
         self.assertEqual([p.objet for p in mf.a_confirmer
                           if p.categorie == "candidat"],
                          ["Saisir les observations"])
+
+    def test_kappa_position_ignore_la_convergence(self):
+        """Une passerelle qui ne fait que réunir deux branches n'applique
+        aucun verdict : l'activité qui la précède n'a pas l'indice de
+        position et reste soumise à l'expert."""
+        xml = """<?xml version="1.0"?>
+        <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
+          <process id="p">
+            <userTask id="a" name="Comité de traitement"/>
+            <userTask id="b" name="Saisir les observations"/>
+            <exclusiveGateway id="reunion"/>
+            <endEvent id="fin"/>
+            <sequenceFlow id="f1" sourceRef="a" targetRef="reunion"/>
+            <sequenceFlow id="f2" sourceRef="b" targetRef="reunion"/>
+            <sequenceFlow id="f3" sourceRef="reunion" targetRef="fin"/>
+          </process>
+        </definitions>"""
+        mi = parser_bpmn(xml, est_texte=True)
+        self.assertEqual(kappa(mi, "a"), {"position": False, "lexical": False})
+        self.assertEqual(kappa(mi, "b"), {"position": False, "lexical": False})
+        mf = transformer(mi)
+        self.assertEqual(len(mf.decisions), 0)
+        self.assertEqual(len([p for p in mf.a_confirmer
+                              if p.categorie == "candidat"]), 2)
 
 
 class TestSerialisation(unittest.TestCase):
@@ -343,29 +368,27 @@ class TestCampagneEchantillon(unittest.TestCase):
     par `python cli.py campagne 10000`)."""
 
     def test_echantillon(self):
-        for seed in range(500, 650):
-            bpmn, attendu = generer(seed)
+        for graine in range(500, 650):
+            bpmn, attendu = generer(graine)
             mi = parser_bpmn(bpmn, est_texte=True)
             mf = transformer(mi)
             self.assertEqual(verifier_invariants(mf), [],
-                             "graine %d" % seed)
+                             "graine %d" % graine)
             self.assertEqual(comparer_a_oracle(mf, attendu), [],
-                             "graine %d" % seed)
+                             "graine %d" % graine)
             dmn = serialiser_dmn(mf)
             self.assertEqual(verifier_dmn_serialise(dmn, mf), [],
-                             "graine %d" % seed)
+                             "graine %d" % graine)
             if mf.decisions:
                 bpmn2, arb = inverser(mf)
                 mf2 = transformer(parser_bpmn(bpmn2, est_texte=True),
                                   Arbitrages.depuis_json(arb))
                 ok, ecarts = equivalents(mf, mf2)
-                self.assertTrue(ok, "graine %d : %s" % (seed, ecarts))
+                self.assertTrue(ok, "graine %d : %s" % (graine, ecarts))
 
-    def test_graine_2002783_arrondi_flottant(self):
-        """Régression : un barycentre en tiers (577,833…) faisait boucler
-        la mise en page à l'infini (test de chevauchement vrai à un ULP
-        près sans progression). Corrigé par coordonnées entières +
-        arrondi au plafond — la chaîne complète doit aboutir."""
+    def test_mise_en_page_barycentre_fractionnaire(self):
+        """Un barycentre fractionnaire ne bloque pas la mise en page
+        (graine 2002783) : la chaîne complète aboutit."""
         bpmn, _ = generer(2002783)
         mf = transformer(parser_bpmn(bpmn, est_texte=True))
         dmn = serialiser_dmn(mf)
@@ -383,12 +406,13 @@ class TestCampagneEchantillon(unittest.TestCase):
         self.assertEqual(d1, d2)
 
 
-class TestRelectureDuCode(unittest.TestCase):
-    """Cas limites relevés à la relecture du code."""
+class TestConformiteEtHomonymes(unittest.TestCase):
+    """Ordre XSD des exigences, annotations homonymes, DRD externe, garde
+    d'acyclicité."""
 
-    def test_h1_ordre_xsd_des_exigences(self):
+    def test_ordre_xsd_des_exigences(self):
         """XSD tDecision : informationRequirement*, puis knowledgeRequirement*,
-        puis authorityRequirement* — jamais entremêlés."""
+        puis authorityRequirement*, jamais entremêlés."""
         import re
         xml = """<?xml version="1.0"?>
         <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
@@ -427,12 +451,12 @@ class TestRelectureDuCode(unittest.TestCase):
                       "authorityRequirement": 2}[g] for g in genres]
             self.assertEqual(rangs, sorted(rangs), bloc)
 
-    def test_m1_annotations_homonymes_et_longues(self):
+    def test_annotations_homonymes_et_longues(self):
         """Deux annotations d'autorité distinctes aux 60 premiers caractères
         identiques donnent deux sources, aux noms complets."""
-        prefixe = "Réglementation générale des importations en zone franche "
-        t1 = prefixe + "— annexe 1"
-        t2 = prefixe + "— annexe 2"
+        prefixe = "Réglementation générale des importations en zone franche"
+        t1 = prefixe + ", annexe 1"
+        t2 = prefixe + ", annexe 2"
         xml = """<?xml version="1.0"?>
         <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
           <process id="p">
@@ -447,9 +471,9 @@ class TestRelectureDuCode(unittest.TestCase):
         mf = transformer(parser_bpmn(xml, est_texte=True))
         self.assertEqual(sorted(n.nom for n in mf.sources), sorted([t1, t2]))
 
-    def test_m2_aller_retour_drd_externe(self):
+    def test_aller_retour_drd_externe(self):
         """DRD étranger : BKM sans préfixe « Règle : », KS homonymes,
-        identifiants exotiques — l'aller-retour reste exact."""
+        identifiants exotiques : l'aller-retour reste exact."""
         drd = """<?xml version="1.0"?>
         <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
                      id="d" name="Externe" namespace="http://x">
@@ -494,7 +518,7 @@ class TestRelectureDuCode(unittest.TestCase):
     def test_garde_acyclicite_p4(self):
         """Deux décisions qui s'échangent mutuellement des objets : l'arc
         qui fermerait le circuit est écarté et signalé à l'expert
-        (garde d'acyclicité) — le DRD reste acyclique."""
+        (garde d'acyclicité) : le DRD reste acyclique."""
         xml = """<?xml version="1.0"?>
         <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">
           <process id="p">
@@ -559,7 +583,8 @@ class TestCasLimites(unittest.TestCase):
     def test_sous_processus_deplie_relie_au_flux(self):
         """A écrit un avis, B le lit depuis un sous-processus : P4 pose
         l'arc décision A -> décision B, et B, dernier nœud du sous-processus
-        suivi d'une passerelle exclusive, est corroborée par sa position."""
+        suivi d'une passerelle exclusive de branchement, est corroborée par
+        sa position."""
         xml = """<?xml version="1.0"?>
         <definitions %s>
           <process id="p">
@@ -579,10 +604,12 @@ class TestCasLimites(unittest.TestCase):
             </subProcess>
             <exclusiveGateway id="g" name="Recevable ?"/>
             <endEvent id="e"/>
+            <endEvent id="e2"/>
             <sequenceFlow id="f1" sourceRef="s" targetRef="A"/>
             <sequenceFlow id="f2" sourceRef="A" targetRef="SP"/>
             <sequenceFlow id="f3" sourceRef="SP" targetRef="g"/>
             <sequenceFlow id="f4" sourceRef="g" targetRef="e"/>
+            <sequenceFlow id="f5" sourceRef="g" targetRef="e2"/>
           </process>
         </definitions>""" % self.NS
         mi = parser_bpmn(xml, est_texte=True)

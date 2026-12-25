@@ -7,7 +7,7 @@
              id="Definitions_Verbe_absent_du_lexique_de_d_cision"
              name="Verbe absent du lexique de décision"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <dmndi:DMNDI>
     <dmndi:DMNDiagram id="DRD_Verbe_absent_du_lexique_de_d_cision">
     </dmndi:DMNDiagram>

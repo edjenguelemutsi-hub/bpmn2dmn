@@ -7,13 +7,13 @@
              id="Definitions_Branches_parall_les"
              name="Branches parallèles"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_3" name="Évaluer la garantie financière">
-    <extensionElements><bpmn2dmn:trace source="Tache_3" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Assess the risk level of the transaction » (décision, similarité 0.68)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_3" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Kreditwürdigkeit prüfen » (décision, similarité 0.71)"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_5"/></informationRequirement>
   </decision>
   <decision id="Decision_Tache_9" name="Statuer sur la demande">
-    <extensionElements><bpmn2dmn:trace source="Tache_9" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.61 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.88)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_9" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.63 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.87)"/></extensionElements>
     <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_7"/></informationRequirement>
   </decision>
   <inputData id="InputData_Donnee_5" name="Garantie proposée">

@@ -1,7 +1,7 @@
 {
   "id": "A03",
   "titre": "Annotation portant une valeur",
-  "pattern": "Π2 / P6 (γ) : annotation-valeur → donnée d'entrée attendue, non tranchée",
+  "pattern": "Π2 / P6 (γ) : une annotation-valeur donne une donnée d'entrée attendue, non tranchée",
   "elements_bpmn": "textAnnotation, association, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"

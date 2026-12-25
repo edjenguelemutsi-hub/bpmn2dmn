@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Générateur des jeux d'essai Camunda Modeler, avec une mise en page soignée.
+Générateur des jeux d'essai Camunda Modeler.
 
 Produit dans `jeux-test-camunda/` dix processus BPMN 2.0 avec une mise en
 page calculée aux standards visuels de Camunda Modeler :
@@ -298,7 +298,7 @@ class Constructeur:
                     self.dernier = gid
                     self.libelle_attente = gw.get("oui", "")
 
-                # -- événement-frontière éventuel (message non interrupteur)
+                # -- événement-frontière éventuel (message non interruptif)
                 bd = e.get("boundary")
                 if bd:
                     bid = self.nid("bord")
@@ -547,7 +547,7 @@ MODELES: List[Dict] = [
         dict(e="fin", nom="Mainlevée accordée", lane=1),
       ]),
 
- dict(fichier="07-bourse-etudes", pool="Université — Service des bourses",
+ dict(fichier="07-bourse-etudes", pool="Université - Service des bourses",
       nom="Attribution d'une bourse d'études",
       lanes=["Guichet des bourses", "Commission d'attribution"],
       elements=[
@@ -652,7 +652,7 @@ def principal() -> int:
         base = os.path.join(DOSSIER, meta["fichier"])
         io.open(base + ".bpmn", "w", encoding="utf-8").write(xml)
         with io.open(base + ".gold", "w", encoding="utf-8") as f:
-            f.write("# décisions attendues — %s\n" % meta["nom"])
+            f.write("# décisions attendues : %s\n" % meta["nom"])
             for d in gold:
                 f.write(d + "\n")
         lignes_lisezmoi.append("| `%s.bpmn` | %s | %d |"
@@ -664,7 +664,7 @@ def principal() -> int:
                  encoding="utf-8") as f:
         f.write("# Jeux d'essai Camunda Modeler\n\n"
                 "Dix processus BPMN 2.0 à mise en page soignée, prêts à\n"
-                "ouvrir dans **Camunda Modeler** (Fichier → Ouvrir) ou à\n"
+                "ouvrir dans **Camunda Modeler** (menu Fichier, Ouvrir) ou à\n"
                 "déposer dans l'application du transformateur\n"
                 "(`python cli.py servir`). Chaque fichier a sa référence\n"
                 "experte `.gold` (décisions attendues) :\n"

@@ -3,21 +3,24 @@
              xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
              xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
              xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
              id="Definitions_Circuit_entre_deux_d_cisions"
              name="Circuit entre deux décisions"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.0">
-  <decision id="D1" name="Évaluer la demande">
-    <informationRequirement id="ir1"><requiredDecision href="#D2"/></informationRequirement>
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
+  <decision id="Decision_Tache_3" name="Évaluer la demande">
+    <extensionElements><bpmn2dmn:trace source="Tache_3" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_Tache_10"/></informationRequirement>
   </decision>
-  <decision id="D2" name="Contrôler les observations">
+  <decision id="Decision_Tache_10" name="Contrôler les observations">
+    <extensionElements><bpmn2dmn:trace source="Tache_10" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
   </decision>
   <dmndi:DMNDI>
     <dmndi:DMNDiagram id="DRD_Circuit_entre_deux_d_cisions">
-      <dmndi:DMNShape id="s_D1" dmnElementRef="D1">
+      <dmndi:DMNShape id="s_Decision_Tache_3" dmnElementRef="Decision_Tache_3">
         <dc:Bounds x="82" y="40" width="180" height="80"/>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="s_D2" dmnElementRef="D2">
+      <dmndi:DMNShape id="s_Decision_Tache_10" dmnElementRef="Decision_Tache_10">
         <dc:Bounds x="80" y="230" width="185" height="80"/>
       </dmndi:DMNShape>
       <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">

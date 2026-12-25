@@ -16,7 +16,7 @@
       "id": "Decision_Tache_5",
       "nom": "Statuer sur la demande d'agrément",
       "origine": "Tache_5",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.68 (seuil 0.50), proche de « Statuer sur la demande d'agrément » (décision, similarité 1.00)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.72 (seuil 0.50), proche de « Statuer sur la demande d'agrément » (décision, similarité 1.00)"
     }
   ],
   "inputs": [
@@ -43,14 +43,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_5": {
       "passerelle": "Agrément accordé ?",

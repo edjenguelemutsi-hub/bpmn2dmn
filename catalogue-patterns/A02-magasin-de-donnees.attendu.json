@@ -1,7 +1,7 @@
 {
   "id": "A02",
   "titre": "Magasin de données lu par la décision",
-  "pattern": "Π3 / P2 : magasin de données → donnée d'entrée (IR)",
+  "pattern": "Π3 / P2 : un magasin de données donne une donnée d'entrée (IR)",
   "elements_bpmn": "dataStoreReference, dataInputAssociation, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier l'inscription de l'opérateur"

@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Le catalogue de patterns, figé : chaque diagramme est reconstruit en
+Le catalogue de patrons, figé : chaque diagramme est reconstruit en
 mémoire par le générateur, transformé sans arbitrage, et le DRD obtenu est
-comparé au DRD attendu déclaré avec le pattern. Les fichiers livrés dans
+comparé au DRD attendu déclaré avec le patron. Les fichiers livrés dans
 `catalogue-patterns/` doivent en outre être identiques à ce que le
-générateur produit, et conformes au schéma BPMN 2.0 de l'OMG (si lxml est
-installé).
+générateur produit, et conformes au schéma BPMN 2.0 de l'OMG.
 
-    python -m unittest tests.test_catalogue -v        (depuis transformateur/)
+    python -m unittest tests.test_catalogue -v        (depuis la racine du dépôt)
 """
 import io
 import os
@@ -27,12 +26,12 @@ from bpmn2dmn.validation import verifier_dmn_serialise
 import generer_catalogue_patterns as gen
 import executer_catalogue as exe
 
-FAMILLES = {"A": "patterns de référence", "B": "raffinements et gardes",
+FAMILLES = {"A": "patrons de référence", "B": "raffinements et gardes",
             "C": "limites"}
 
 
 class TestCatalogue(unittest.TestCase):
-    """Un contrôle par pattern, regroupés par famille."""
+    """Un contrôle par patron, regroupés par famille."""
 
     @classmethod
     def setUpClass(cls):
@@ -94,14 +93,17 @@ class TestCatalogue(unittest.TestCase):
                 self.assertEqual(mf.decisions, [])
                 self.assertIn("retypez", exe.observe(mi, mf)["diagnostic_vide"])
 
-    def test_anomalie_donnee_d_entree_du_processus(self):
-        """C10 : l'association vers la donnée d'entrée du processus est
-        signalée comme anomalie non bloquante, sans exigence produite."""
+    def test_donnee_d_entree_du_processus(self):
+        """C10 : le parseur relève l'association vers la donnée d'entrée du
+        processus (identifiant qui n'est ni un objet ni un magasin) ; la
+        transformation la traite comme un objet de données, P2 s'applique."""
         for meta, xml, _ in self.construits:
             if meta["fichier"].startswith("C10"):
                 mi = parser_bpmn(xml, est_texte=True)
                 self.assertTrue(any("identifiant inconnu" in a for a in mi.anomalies))
-                self.assertEqual(transformer(mi).arcs, [])
+                mf = transformer(mi)
+                self.assertEqual([n.nom for n in mf.inputs], ["Demande d'agrément"])
+                self.assertEqual([mf.arcs_origine[a] for a in mf.arcs], ["P2"])
 
 
 if __name__ == "__main__":

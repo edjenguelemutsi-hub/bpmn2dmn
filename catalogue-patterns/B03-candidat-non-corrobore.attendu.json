@@ -1,7 +1,7 @@
 {
   "id": "B03",
   "titre": "Candidat non corroboré",
-  "pattern": "κ faux : tâche utilisateur neutre, sans passerelle → soumise à l'expert",
+  "pattern": "κ faux : tâche utilisateur neutre, sans passerelle, soumise à l'expert",
   "elements_bpmn": "userTask, dataObjectReference",
   "decisions": [],
   "inputs": [],

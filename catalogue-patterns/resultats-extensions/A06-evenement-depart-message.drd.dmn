@@ -7,9 +7,9 @@
              id="Definitions__v_nement_de_d_part___message"
              name="Événement de départ à message"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_2" name="Vérifier la recevabilité de la demande">
-    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.87 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.80)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.82)"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_Depart_1"/></informationRequirement>
     <decisionTable id="Decision_Tache_2_table" hitPolicy="UNIQUE">
       <input id="Decision_Tache_2_entree1" label="Demande d'agrément reçue"><inputExpression id="Decision_Tache_2_entree1_expr" typeRef="string"><text>demandeDAgrementRecue</text></inputExpression></input>

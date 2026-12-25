@@ -43,14 +43,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_4": {
       "passerelle": "Demande recevable ?",

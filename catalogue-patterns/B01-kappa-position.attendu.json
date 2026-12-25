@@ -20,6 +20,9 @@
   ],
   "points_experts": [],
   "ecartes": [],
+  "noms_suggeres": [
+    "Décider si demande recevable"
+  ],
   "verdict_attendu": "conforme",
-  "enseignement": "« Instruire » n'est pas un verbe de décision, mais la passerelle de choix qui suit corrobore la candidate : indice de position."
+  "enseignement": "« Instruire » n'est pas un verbe de décision, mais la passerelle de choix qui suit corrobore la candidate : indice de position. Le libellé ne disant pas ce qui est décidé, un nom est suggéré d'après la question de la passerelle."
 }

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions__valuation_des_offres_d_un_appel_d_offre"
+             name="Évaluation des offres d'un appel d'offres"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.2.1">
+  <decision id="Decision_tache5" name="Vérifier la conformité administrative">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_annot10"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_tache16" name="Évaluer l'offre technique">
+    <extensionElements><bpmn2dmn:trace source="tache16" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee18"/></informationRequirement>
+    <knowledgeRequirement id="kr1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredKnowledge href="#BKM_annot23"/></knowledgeRequirement>
+  </decision>
+  <decision id="Decision_tache25" name="Évaluer l'offre financière">
+    <extensionElements><bpmn2dmn:trace source="tache25" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee27"/></informationRequirement>
+  </decision>
+  <decision id="Decision_tache32" name="Statuer sur l'attribution du marché">
+    <extensionElements><bpmn2dmn:trace source="tache32" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache16"/></informationRequirement>
+    <informationRequirement id="ir5"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache25"/></informationRequirement>
+  </decision>
+  <businessKnowledgeModel id="BKM_annot23" name="Règle : Pondération technique et financière des offres">
+    <extensionElements><bpmn2dmn:trace source="annot23" pattern="P6"/></extensionElements>
+  </businessKnowledgeModel>
+  <inputData id="InputData_donnee7" name="Offre administrative">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee18" name="Offre technique">
+    <extensionElements><bpmn2dmn:trace source="donnee18" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee27" name="Offre financière">
+    <extensionElements><bpmn2dmn:trace source="donnee27" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_annot10" name="Code des marchés publics, articles 45 à 52">
+    <extensionElements><bpmn2dmn:trace source="annot10" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD__valuation_des_offres_d_un_appel_d_o">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="80" y="230" width="211" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache16" dmnElementRef="Decision_tache16">
+        <dc:Bounds x="386" y="230" width="182" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache25" dmnElementRef="Decision_tache25">
+        <dc:Bounds x="675" y="230" width="185" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache32" dmnElementRef="Decision_tache32">
+        <dc:Bounds x="519" y="40" width="206" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="118" y="430" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_annot10" dmnElementRef="KnowledgeSource_annot10">
+        <dc:Bounds x="300" y="428" width="183" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_BKM_annot23" dmnElementRef="BKM_annot23">
+        <dc:Bounds x="529" y="430" width="222" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee18" dmnElementRef="InputData_donnee18">
+        <dc:Bounds x="798" y="438" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee27" dmnElementRef="InputData_donnee27">
+        <dc:Bounds x="978" y="438" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="186" y="430"/><di:waypoint x="182" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="391" y="428"/><di:waypoint x="188" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="865" y="438"/><di:waypoint x="480" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_kr1" dmnElementRef="kr1">
+        <di:waypoint x="640" y="430"/><di:waypoint x="474" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="1046" y="438"/><di:waypoint x="768" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="476" y="230"/><di:waypoint x="619" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir5" dmnElementRef="ir5">
+        <di:waypoint x="768" y="230"/><di:waypoint x="625" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

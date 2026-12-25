@@ -4,28 +4,26 @@ Le registre des expérimentations : une ligne par extraction, écrite
 automatiquement.
 
 Chaque fois qu'un modèle BPMN est transformé (ligne de commande,
-application web, validation du corpus, catalogue de patterns), le registre
+application web, validation du corpus, catalogue de patrons), le registre
 ajoute une ligne au fichier `registre.csv` du dossier des expérimentations
-et régénère le classeur `registre.xlsx` (trois feuilles : les
-expérimentations, une synthèse, le dictionnaire des colonnes). La ligne
+et régénère le classeur `registre.xlsx` (feuilles : les expérimentations,
+une synthèse, le dictionnaire des colonnes, les campagnes s'il y en a). La ligne
 porte le code de référence du modèle et toutes les grandeurs de
 `metriques.COLONNES`. Le DRD produit, le rapport et le modèle source sont
 conservés dans `sorties/` sous le numéro de l'expérience, pour que chaque
 ligne reste vérifiable.
 
-Le dossier est `transformateur/experimentations/` (à côté de l'exécutable
-en version autonome) ; la variable d'environnement BPMN2DMN_REGISTRE le
-déplace, BPMN2DMN_SANS_REGISTRE=1 suspend l'enregistrement.
+Le dossier est `experimentations/`, à côté de `cli.py` ; la variable
+d'environnement BPMN2DMN_REGISTRE le déplace, BPMN2DMN_SANS_REGISTRE=1
+suspend l'enregistrement.
 """
 from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import json
 import os
 import re
-import sys
 import threading
 import time
 from collections import OrderedDict
@@ -60,9 +58,6 @@ def dossier_par_defaut() -> str:
     env = os.environ.get("BPMN2DMN_REGISTRE", "").strip()
     if env:
         return env
-    if getattr(sys, "frozen", False):
-        return os.path.join(os.path.dirname(os.path.abspath(sys.executable)),
-                            "experimentations")
     racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(racine, "experimentations")
 
@@ -188,7 +183,7 @@ class Registre:
                     aller_retour: Optional[bool] = None,
                     variante: str = "reference",
                     nom: Optional[str] = None) -> "OrderedDict[str, object]":
-        """Ajoute une ligne et retourne-la (identification comprise).
+        """Ajoute une ligne et la retourne (identification comprise).
         `fichier` est un chemin (la référence experte .gold voisine est lue
         si elle existe) ; `nom` un simple nom d'affichage, quand le modèle
         arrive en mémoire (application web)."""
@@ -437,10 +432,13 @@ def dictionnaire_markdown() -> str:
          "Les colonnes suivent l'ordre ci-dessous. Une cellule vide signifie "
          "« non applicable » (par exemple : pas de référence experte).", ""]
     groupe_courant = None
+    groupes_vus = set()
     for nom, groupe, libelle, definition in COLONNES:
         if groupe != groupe_courant:
             L.append("")
-            L.append("## " + groupe)
+            # un groupe repris plus loin (colonnes ajoutées en fin de table)
+            L.append("## " + groupe + (" (suite)" if groupe in groupes_vus else ""))
+            groupes_vus.add(groupe)
             L.append("")
             L.append("| Colonne | Libellé | Définition |")
             L.append("|---|---|---|")

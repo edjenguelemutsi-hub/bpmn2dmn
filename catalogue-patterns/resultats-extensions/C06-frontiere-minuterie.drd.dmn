@@ -7,9 +7,9 @@
              id="Definitions_Fronti_re_de_minuterie"
              name="Frontière de minuterie"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_2" name="Vérifier la recevabilité de la demande">
-    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.87 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.80)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.82)"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_4"/></informationRequirement>
     <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P5"/></extensionElements><requiredAuthority href="#KnowledgeSource_role_Chef_de_service"/></authorityRequirement>
     <decisionTable id="Decision_Tache_2_table" hitPolicy="UNIQUE">

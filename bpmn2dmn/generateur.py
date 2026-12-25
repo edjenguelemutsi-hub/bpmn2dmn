@@ -6,8 +6,9 @@ Générateur de modèles BPMN et de leur oracle, pour la validation de masse.
 mais plausible (domaines métier, libellés, structures variées) et, en même
 temps, le DRD attendu : l'oracle est calculé par construction, le
 générateur sachant quelles activités il a rendues décisionnelles et
-quelles données il leur a attachées, ce qui évite toute circularité avec
-T. Chaque modèle exerce P1 à P6 et comporte des distracteurs. La même
+quelles données il leur a attachées. Il est donc calculé séparément du
+code de T, mais il suit la même lecture des règles de transformation.
+Chaque modèle exerce P1 à P6 et comporte des distracteurs. La même
 graine redonne toujours le même modèle, une défaillance est donc rejouable.
 
 `generer` enchaîne les étapes ; `_Generation` porte le tirage aléatoire,
@@ -136,9 +137,9 @@ class ModeleAttendu:
                 "nb_ar": len(self.ar), "ecartes": self.ecartes}
 
 
-def generer(seed: int) -> Tuple[str, ModeleAttendu]:
+def generer(graine: int) -> Tuple[str, ModeleAttendu]:
     """Retourne (bpmn_xml, oracle attendu) pour la graine donnée."""
-    generation = _Generation(seed)
+    generation = _Generation(graine)
     generation.ouvrir_processus()                      # événement de départ
     for k in range(generation.nb_decisions):
         generation.ajouter_distracteurs()              # tâches neutres avant la décision
@@ -150,9 +151,9 @@ def generer(seed: int) -> Tuple[str, ModeleAttendu]:
 class _Generation:
     """Un modèle en cours de génération : tirage, document et oracle."""
 
-    def __init__(self, seed: int):
-        self.seed = seed
-        self.alea = random.Random(seed)
+    def __init__(self, graine: int):
+        self.graine = graine
+        self.alea = random.Random(graine)
         alea = self.alea
         self.domaine = alea.choice(sorted(DOMAINES))
         self.banque = DOMAINES[self.domaine]
@@ -272,7 +273,7 @@ class _Generation:
         else:
             nom_dec = "Traitement de %s (comité)" % sujet    # aucun verbe de Λ
         if nom_dec in attendu.decisions:                     # unicité des noms
-            nom_dec += " — étape %d" % (k + 1)
+            nom_dec += ", étape %d" % (k + 1)
         lane_dec = alea.choice(self.lane_humaines)
 
         contenu, entrees_dec, arcs_dec_amont = self._lectures_de_la_decision()
@@ -430,13 +431,13 @@ class _Generation:
         associations) suivent tous les éléments de flux dans <process>."""
         flux_xml = ['    <bpmn:sequenceFlow id="%s" sourceRef="%s" targetRef="%s"/>'
                     % (fid, s, t) for fid, s, t in self.flux]
-        nom_proc = "Processus %s n°%d" % (self.domaine, self.seed)
+        nom_proc = "Processus %s n°%d" % (self.domaine, self.graine)
         doc = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<bpmn:definitions '
                'xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" '
-               'id="Defs_%d" targetNamespace="http://bpmn2dmn/genere">' % self.seed,
+               'id="Defs_%d" targetNamespace="http://bpmn2dmn/genere">' % self.graine,
                '  <bpmn:process id="proc_%d" name=%s isExecutable="false">'
-               % (self.seed, quoteattr(nom_proc))]
+               % (self.graine, quoteattr(nom_proc))]
         artefacts = [l for l in self.M if "<bpmn:textAnnotation" in l
                      or "<bpmn:association " in l]
         doc.extend(self._lanes_xml())

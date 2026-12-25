@@ -16,7 +16,7 @@
       "id": "Decision_Tache_4",
       "nom": "Instruire le dossier d'agrément",
       "origine": "Tache_4",
-      "motif": "précède une passerelle exclusive ; mais indice sémantique : score 0.33 (seuil 0.50), proche de « Classer les pièces dans le dossier » (non décision, similarité 0.71)"
+      "motif": "précède une passerelle exclusive ; mais indice sémantique : score 0.26 (seuil 0.50), proche de « Unterlagen einscannen » (non décision, similarité 0.75)"
     }
   ],
   "inputs": [
@@ -43,14 +43,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "suggestions_noms": {
     "Tache_4": "Décider si demande recevable"
   },

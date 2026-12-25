@@ -18,6 +18,7 @@
   "ecartes": [
     "ressource"
   ],
+  "noms_suggeres": [],
   "acyclique": true,
   "invariants_violes": [],
   "anomalies_source": [],

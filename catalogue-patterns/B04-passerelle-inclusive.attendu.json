@@ -20,6 +20,9 @@
   ],
   "points_experts": [],
   "ecartes": [],
+  "noms_suggeres": [
+    "Décider : Contrôles requis"
+  ],
   "verdict_attendu": "conforme",
   "enseignement": "Une passerelle inclusive applique aussi un verdict : elle corrobore la tâche qui la précède, comme l'exclusive."
 }

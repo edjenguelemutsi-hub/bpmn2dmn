@@ -25,7 +25,7 @@
       "cle": "Tache_2",
       "categorie": "candidat",
       "objet": "Valider le dossier de l'opérateur",
-      "motif": "tâche utilisateur : ni verbe de décision dans son nom, ni passerelle de choix à sa suite, mais son libellé est jugé décisionnel (indice sémantique : score 0.89 (seuil 0.50), proche de « Verificar la elegibilidad del solicitante » (décision, similarité 0.60)) — est-ce une décision ?",
+      "motif": "tâche utilisateur : ni verbe de décision dans son nom, ni passerelle de choix à sa suite, mais son libellé est jugé décisionnel (indice sémantique : score 0.83 (seuil 0.50), proche de « Vérifier si le client est solvable » (décision, similarité 0.65)). Est-ce une décision ?",
       "proposition": "décision (indice sémantique)"
     }
   ],
@@ -33,12 +33,9 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

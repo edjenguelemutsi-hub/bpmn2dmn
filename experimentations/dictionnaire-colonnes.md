@@ -12,9 +12,9 @@ Chaque ligne de `registre.csv` (séparateur « ; », UTF-8, point décimal) et d
 | `code_modele` | Code de référence du modèle | Nom du fichier (abrégé) suivi de l'empreinte SHA-256 abrégée du contenu BPMN : un même modèle garde le même code, un modèle modifié en reçoit un nouveau. |
 | `fichier` | Fichier BPMN | Nom du fichier soumis (ou « exemple FIMEX », « <en mémoire> »). |
 | `modele` | Nom du processus | Nom du ou des processus déclarés dans le fichier BPMN. |
-| `contexte` | Contexte d'exécution | Comment l'extraction a été lancée : ligne de commande, application web, validation du corpus, catalogue de patterns, test. |
+| `contexte` | Contexte d'exécution | Comment l'extraction a été lancée : ligne de commande, application web, validation du corpus, catalogue de patrons (valeur consignée : « catalogue de patterns »), test. |
 | `arbitrages` | Arbitrages appliqués | Nombre de verdicts de l'expert appliqués (candidats + ressources + annotations + renommages) ; 0 = première extraction, sans arbitrage. |
-| `variante` | Variante de l'algorithme | « reference » pour l'algorithme de référence tel que défini ; sinon la liste des extensions activées. |
+| `variante` | Variante de l'algorithme | « reference » pour l'algorithme raffiné, sans extension ; sinon la liste des extensions activées. |
 | `version` | Version de l'outil | Version du transformateur ayant produit la ligne. |
 
 ## Modèle source (Mi)
@@ -35,7 +35,7 @@ Chaque ligne de `registre.csv` (séparateur « ; », UTF-8, point décimal) et d
 | `passerelles_paralleles` | Passerelles parallèles |  |
 | `passerelles_autres` | Autres passerelles | Passerelles d'événements et complexes. |
 | `evenements` | \|E_v\| événements | Toutes natures. |
-| `evenements_porteurs` | Événements porteurs | Événements à définition message ou signal (candidats de P3). |
+| `evenements_porteurs` | Événements porteurs | Événements porteurs de données relevés à la lecture : définition de message ou de signal, ou flux de message reçu (candidats de P3). Les événements conditionnels, porteurs depuis la version 1.3.0, sont marqués par la transformation et ne sont pas comptés ici. |
 | `evenements_frontiere` | Événements-frontière |  |
 | `objets_donnees` | \|D_o\| objets de données |  |
 | `magasins_donnees` | \|D_s\| magasins de données |  |
@@ -52,7 +52,7 @@ Chaque ligne de `registre.csv` (séparateur « ; », UTF-8, point décimal) et d
 |---|---|---|
 | `da_candidats` | \|DA\| candidats | Activités du type décisionnel (tâches utilisateur, tâches de règle métier, sous-processus repliés). |
 | `da_retenus` | \|DA*\| retenus | Candidats corroborés par κ ou retenus par l'expert : les décisions du DRD. |
-| `da_position_seule` | Retenus par la position seule | Indice de position (passerelle exclusive ou inclusive à la suite) sans verbe de décision. |
+| `da_position_seule` | Retenus par la position seule | Indice de position (passerelle exclusive ou inclusive de branchement à la suite) sans verbe de décision. |
 | `da_lexical_seul` | Retenus par le lexique seul | Verbe de décision du lexique Λ dans le libellé, sans passerelle. |
 | `da_deux_indices` | Retenus par les deux indices |  |
 | `da_par_arbitrage` | Retenus par arbitrage | Candidats sans indice, confirmés par l'expert. |
@@ -73,18 +73,18 @@ Chaque ligne de `registre.csv` (séparateur « ; », UTF-8, point décimal) et d
 | `ef_exigences` | \|E_f\| exigences | IR + KR + AR. |
 | `ir` | IR exigences d'information |  |
 | `ir_donnee_decision` | IR donnée vers décision |  |
-| `ir_decision_decision` | IR décision vers décision | Arcs du pattern P4. |
+| `ir_decision_decision` | IR décision vers décision | Arcs du patron P4. |
 | `kr` | KR exigences de connaissance |  |
 | `ar` | AR exigences d'autorité |  |
 
-## Patterns
+## Patrons
 
 | Colonne | Libellé | Définition |
 |---|---|---|
 | `p2_objets` | P2 : objets de données | Données d'entrée issues d'objets. |
 | `p2_magasins` | P2 : magasins de données | Données d'entrée issues de magasins. |
 | `p3_evenements` | P3 : événements | Données d'entrée issues d'événements porteurs. |
-| `p3_optionnels` | P3 : frontières non interruptrices | Données d'entrée marquées « (optionnel) ». |
+| `p3_optionnels` | P3 : frontières non interruptives | Données d'entrée marquées « (optionnel) ». |
 | `p4_dependances` | P4 : dépendances entre décisions |  |
 | `p5_sources` | P5 : sources issues de rôles |  |
 | `p6_donnees` | P6 : annotations en donnée d'entrée |  |
@@ -150,6 +150,22 @@ Chaque ligne de `registre.csv` (séparateur « ; », UTF-8, point décimal) et d
 | `duree_transformation_ms` | Durée de transformation (ms) | Exécution de T. |
 | `duree_serialisation_ms` | Durée de sérialisation (ms) | Écriture du DMN. |
 | `duree_totale_ms` | Durée totale (ms) |  |
+
+## Détection (DA, κ) (suite)
+
+| Colonne | Libellé | Définition |
+|---|---|---|
+| `da_semantique` | Candidats à indice sémantique | Avec l'extension « indice-semantique » : candidats dont le libellé est jugé décisionnel par le modèle de langue léger ; vide sans l'extension. |
+| `da_semantique_seul` | Candidats proposés par le seul indice sémantique | Candidats sans indice de position ni de lexique, mais à indice sémantique : soumis à l'expert avec la proposition « décision » ; vide sans l'extension. |
+
+## Logique de décision
+
+| Colonne | Libellé | Définition |
+|---|---|---|
+| `tables_decision` | Tables de décision | Avec l'extension « logique » : décisions dotées d'une table de décision ; vide sinon. |
+| `regles` | Règles | Nombre total de règles des tables produites. |
+| `regles_feel` | Règles écrites en FEEL | Règles dont les conditions de flux ont été lues et écrites en tests unaires FEEL. |
+| `tables_executables` | Tables exécutables | Tables dont chaque règle est écrite (ou couverte par un flux par défaut). |
 
 ## Campagnes (`campagnes.csv`)
 

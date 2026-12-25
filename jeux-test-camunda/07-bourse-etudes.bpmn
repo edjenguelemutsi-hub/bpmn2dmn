@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn2dmn/jeux" exporter="bpmn2dmn" exporterVersion="1.0">
   <bpmn:collaboration id="Collab_1">
-    <bpmn:participant id="Pool_1" name="Université — Service des bourses" processRef="Process_1"/>
+    <bpmn:participant id="Pool_1" name="Université - Service des bourses" processRef="Process_1"/>
   </bpmn:collaboration>
   <bpmn:process id="Process_1" name="Attribution d'une bourse d'études" isExecutable="false">
     <bpmn:laneSet id="Lanes_1">

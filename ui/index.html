@@ -7,8 +7,8 @@
 <script>
 /* Garde-fou de compatibilité, écrit en JavaScript ES5 (compris par tous
    les navigateurs, même anciens) : si le navigateur ne parvient pas à
-   exécuter l'application — version de Safari trop ancienne, bibliothèque
-   non chargée, serveur local arrêté — la cause est affichée en clair dans
+   exécuter l'application (version de Safari trop ancienne, bibliothèque
+   non chargée, serveur local arrêté), la cause est affichée en clair dans
    un bandeau, au lieu d'une page muette où aucun bouton ne répond. */
 (function(){
   var detail = "";
@@ -212,9 +212,6 @@
   .dmn-drd-container,.djs-container{background:transparent!important}
   /* le cartouche nom/id de dmn-js recouvre le haut du DRD : masqué */
   .dmn-definitions{display:none!important}
-  /* logo des visionneuses masqué (à rétablir pour une diffusion
-     publique : la licence des bibliothèques le demande) */
-  .bjs-powered-by{display:none!important}
 </style>
 </head>
 <body>
@@ -228,9 +225,9 @@ adresse dans Google Chrome ou Firefox.</div></noscript>
 tout est réinitialisé, prêt pour un nouveau diagramme">Accueil</button>
 </header>
 <nav>
-  <button id="ongletAvant" class="actif">BPMN DMN (extraction du DRD)</button>
-  <button id="ongletRetour">DMN BPMN (chemin inverse)</button>
-  <button id="ongletCoevolution">Co-évolution (DMN modifié BPMN)</button>
+  <button id="ongletAvant" class="actif">BPMN vers DMN (extraction du DRD)</button>
+  <button id="ongletRetour">DMN vers BPMN (chemin inverse)</button>
+  <button id="ongletCoevolution">Co-évolution (synchronisation et analyse d'impact)</button>
 </nav>
 
 <main>
@@ -238,10 +235,10 @@ tout est réinitialisé, prêt pour un nouveau diagramme">Accueil</button>
 <section id="panneauAvant" class="panneau actif">
   <div class="grille">
     <div class="carte">
-      <h2>1 · Processus BPMN (entrée)
+      <h2>1. Processus BPMN (entrée)
         <span id="nomFichierBpmn" class="note"></span></h2>
       <div id="depotBpmn" class="zone-depot">
-        Déposez ici un fichier <b>.bpmn</b> ou <b>.xml</b> (bpmn.xml) —
+        Déposez ici un fichier <b>.bpmn</b> ou <b>.xml</b> (bpmn.xml),
         ou cliquez pour choisir un fichier.<br>
         <span class="note">Formats : BPMN 2.0, quel que soit l'outil
         (Camunda Modeler, bpmn.io, Signavio…) et quelle que soit
@@ -263,10 +260,10 @@ tout est réinitialisé, prêt pour un nouveau diagramme">Accueil</button>
       </details>
     </div>
     <div class="carte">
-      <h2>2 · Diagramme d'exigences de décision (DRD extrait)
+      <h2>2. Diagramme d'exigences de décision (DRD extrait)
         <span id="etatDrd"></span></h2>
       <div id="vueDmn" class="diagramme">
-        <div class="vide">Le DRD apparaîtra ici, rendu par dmn-js —
+        <div class="vide">Le DRD apparaîtra ici, rendu par dmn-js,
           le moteur de Camunda Modeler.</div>
       </div>
       <div class="actions">
@@ -274,29 +271,29 @@ tout est réinitialisé, prêt pour un nouveau diagramme">Accueil</button>
         <button class="secondaire" id="btRapportPdf" disabled>Rapport (PDF)</button>
         <button class="secondaire" id="btTelechargerArbitrages" disabled
           title="Fichier de reprise des verdicts : c'est lui qu'on redonne à
-l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbitrages (fichier de reprise)</button>
+l'algorithme (« Appliquer avec mes arbitrages » ou cli.py -a) pour rejouer vos arbitrages">Arbitrages (fichier de reprise)</button>
       </div>
     </div>
   </div>
 
   <div class="carte" style="margin-top:16px">
-    <h2>3 · Rapport de transformation et arbitrage de l'expert</h2>
+    <h2>3. Rapport de transformation et arbitrage de l'expert</h2>
     <div class="legende" style="margin-top:12px">
-      <b>Légende</b> —
-      <b>DRD</b> : diagramme d'exigences de décision &nbsp;·&nbsp;
+      <b>Légende</b> :
+      <b>DRD</b> : diagramme d'exigences de décision ;
       <b>IR</b> : exigence d'information (une donnée d'entrée ou une décision
-      alimente une décision — trait plein) &nbsp;·&nbsp;
+      alimente une décision, trait plein) ;
       <b>KR</b> : exigence de connaissance (un BKM fournit sa règle à une
-      décision — trait tireté, pointe ouverte) &nbsp;·&nbsp;
+      décision, trait tireté à pointe ouverte) ;
       <b>AR</b> : exigence d'autorité (une source de connaissance gouverne
-      une décision — trait tireté terminé par un disque) &nbsp;·&nbsp;
-      <b>BKM</b> : modèle de connaissance métier (règle exécutable
-      réutilisable — rectangle à coins coupés) &nbsp;·&nbsp;
+      une décision, trait tireté terminé par un disque) ;
+      <b>BKM</b> : modèle de connaissance métier (règle énoncée, dont la
+      logique reste à écrire ; rectangle à coins coupés) ;
       <b>KS</b> : source de connaissance (autorité : règlement, norme,
-      expert — rectangle à bord ondulé) &nbsp;·&nbsp;
-      <b>P₁…P₆</b> : patterns de la transformation &nbsp;·&nbsp;
+      expert ; rectangle à bord ondulé) ;
+      <b>P₁ à P₆</b> : patrons de la transformation ;
       <b>κ</b> : indices retenant une décision (position / lexique ; indice
-      sémantique en extension, qui propose sans retenir) &nbsp;·&nbsp;
+      sémantique en extension, qui propose sans retenir) ;
       <b>trace</b> : chaque sommet du DRD porte l'identifiant de l'élément BPMN
       dont il vient et le patron qui l'a posé (identifiants stables, élément
       bpmn2dmn:trace, fichier .trace.json en ligne de commande).
@@ -305,8 +302,8 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
       <p class="note">Transformez un modèle pour voir le rapport : décisions
       retenues (avec leurs indices de corroboration), exigences dérivées,
       éléments écartés, et surtout les <b>points que l'algorithme ne tranche
-      pas seul</b> — c'est vous, l'expert métier, qui arbitrez, puis
-      « Réappliquer ». L'algorithme propose, motive et trace ; il ne devine
+      pas seul</b> : c'est vous, l'expert métier, qui arbitrez, puis
+      « Appliquer avec mes arbitrages ». L'algorithme propose, motive et trace ; il ne devine
       jamais.</p>
     </div>
     <div class="actions" id="actionsArbitrage" style="display:none">
@@ -316,7 +313,7 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
   </div>
 
   <div class="carte" style="margin-top:16px" id="carteRegistre">
-    <h2>4 · Registre des expérimentations
+    <h2>4. Registre des expérimentations
       <span id="etatRegistre" class="registre-etat"></span></h2>
     <div id="registre" class="rapport">
       <p class="note">Chaque extraction est consignée automatiquement, une
@@ -338,23 +335,23 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
 <section id="panneauRetour" class="panneau">
   <div class="grille">
     <div class="carte">
-      <h2>1 · Modèle de décision DMN (entrée)
+      <h2>1. Modèle de décision DMN (entrée)
         <span id="nomFichierDmn" class="note"></span></h2>
       <div id="depotDmn" class="zone-depot">
-        Déposez ici un fichier <b>.dmn</b> ou <b>.xml</b> (dmn.xml) —
+        Déposez ici un fichier <b>.dmn</b> ou <b>.xml</b> (dmn.xml),
         ou cliquez pour choisir un fichier.<br>
-        <span class="note">DMN 1.1 à 1.5 — seul le niveau DRD est utilisé.</span>
+        <span class="note">DMN 1.1 à 1.5 : seul le niveau DRD est utilisé.</span>
       </div>
       <div id="vueDmnEntree" class="diagramme" style="display:none"></div>
       <div class="actions">
         <input type="file" id="fichierDmn"
                accept=".dmn,.xml,text/xml,application/xml" hidden>
-        <button class="principal" id="btInverser" disabled>Inverser BPMN</button>
+        <button class="principal" id="btInverser" disabled>Inverser vers BPMN</button>
         <button class="secondaire" id="btEffacerInv">Effacer</button>
       </div>
     </div>
     <div class="carte">
-      <h2>2 · Squelette de processus BPMN reconstruit
+      <h2>2. Squelette de processus BPMN reconstruit
         <span id="etatInverse"></span></h2>
       <div id="vueBpmnSortie" class="diagramme">
         <div class="vide">Le squelette BPMN apparaîtra ici. Chaque décision
@@ -369,15 +366,19 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
     </div>
   </div>
   <div class="carte" style="margin-top:16px">
-    <h2>3 · Rapport d'inversion et vérification de l'aller-retour</h2>
+    <h2>3. Rapport d'inversion et vérification de l'aller-retour</h2>
     <div id="rapportInverse" class="rapport">
       <p class="note">Après l'inversion, l'application ré-exécute
       automatiquement la transformation directe sur le BPMN produit
       (avec les arbitrages générés) et vérifie que
       <b>T(T⁻¹(M)) = M</b> : mêmes sommets, mêmes types, mêmes exigences.
-      Le rapport détaille alors chaque correspondance : décision → tâche et
-      passerelle de verdict, donnée d'entrée → objet de données, lien
-      décision→décision → objet « Résultat », source/BKM → annotation.</p>
+      L'égalité vaut pour un DRD produit par la transformation (toutes les
+      exigences arrivent sur une décision, aucun nœud isolé) ; pour un autre
+      DRD, le rapport signale l'écart.
+      Le rapport détaille alors chaque correspondance : une décision donne une
+      tâche et sa passerelle de verdict, une donnée d'entrée un objet de données,
+      un lien entre deux décisions un objet « Résultat », une source ou un BKM
+      une annotation.</p>
     </div>
     <div class="actions" id="actionsInverse" style="display:none">
       <button class="secondaire" id="btAccueilBasInv">Retour à l'accueil</button>
@@ -389,11 +390,11 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
 <section id="panneauCoevolution" class="panneau">
   <div class="grille">
     <div class="carte">
-      <h2>1 · Processus BPMN d'origine
+      <h2>1. Processus BPMN d'origine
         <span id="nomFichierBpmnCo" class="note"></span></h2>
       <div id="depotBpmnCo" class="zone-depot">
         Déposez ici le fichier <b>.bpmn</b> d'origine (celui dont le DRD a été
-        extrait) — ou cliquez pour choisir un fichier.<br>
+        extrait), ou cliquez pour choisir un fichier.<br>
         <span class="note">Le lien entre les deux modèles tient aux identifiants
         stables et à la trace écrits dans le DMN produit par l'outil.</span>
       </div>
@@ -409,7 +410,7 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
       </div>
     </div>
     <div class="carte">
-      <h2>2 · Modèle de décision DMN (le DRD, modifié ou non)
+      <h2>2. Modèle de décision DMN (le DRD, modifié ou non)
         <span id="nomFichierDmnCo" class="note"></span></h2>
       <div id="depotDmnCo" class="zone-depot">
         Déposez ici le fichier <b>.dmn</b> : le DRD retouché dans Camunda Modeler
@@ -420,15 +421,15 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
         <input type="file" id="fichierDmnCo"
                accept=".dmn,.xml,text/xml,application/xml" hidden>
         <button class="principal" id="btSynchroniser" disabled
-          title="Le DRD a été modifié : reporter les modifications sur le processus">Synchroniser (DMN BPMN)</button>
+          title="Le DRD a été modifié : reporter les modifications sur le processus">Synchroniser (DMN vers BPMN)</button>
         <button class="secondaire" id="btImpact" disabled
-          title="Le processus a été modifié : qu'est-ce qui change dans le DRD ?">Analyser l'impact (BPMN DRD)</button>
+          title="Le processus a été modifié : qu'est-ce qui change dans le DRD ?">Analyser l'impact (BPMN vers DRD)</button>
         <button class="secondaire" id="btEffacerCo">Effacer</button>
       </div>
     </div>
   </div>
   <div class="carte" style="margin-top:16px">
-    <h2>3 · Processus mis à jour et rapport de co-évolution
+    <h2>3. Processus mis à jour et rapport de co-évolution
       <span id="etatCo"></span></h2>
     <div id="vueBpmnCoSortie" class="diagramme" style="display:none"></div>
     <div class="actions">
@@ -454,7 +455,7 @@ l'algorithme (« Réappliquer » ou cli.py -a) pour rejouer vos arbitrages">Arbi
 </section>
 </main>
 
-<footer>bpmn2dmn — F. Edjenguele et R. Djeumen, Université de Douala. Si cet outil vous est utile, merci de citer l’article associé (voir le fichier CITATION.cff du dépôt).<br>If this tool helps your work, please cite the associated article (see CITATION.cff).</footer>
+<footer>Conception et Réalisation : EDJENGUELE MUTSI Francis Hervé sous la co-direction de Dr DJEUMEN Rodrigue et Dr MALONG Yannick</footer>
 
 <div id="journal"></div>
 
@@ -534,7 +535,7 @@ const SANS_VUE = '<div class="vide">Aperçu indisponible dans ce navigateur ' +
   'ou Firefox pour voir le diagramme.</div>';
 
 const VIDE_DRD = '<div class="vide">Le DRD apparaîtra ici, rendu par ' +
-  'dmn-js — le moteur de Camunda Modeler.</div>';
+  'dmn-js, le moteur de Camunda Modeler.</div>';
 const VIDE_BPMN_SORTIE = '<div class="vide">Le squelette BPMN apparaîtra ' +
   'ici. Chaque décision redevient une tâche suivie d’une passerelle ' +
   'exclusive ; les exigences redeviennent données, annotations et objets ' +
@@ -542,13 +543,16 @@ const VIDE_BPMN_SORTIE = '<div class="vide">Le squelette BPMN apparaîtra ' +
 const RAPPORT_INITIAL = '<p class="note">Transformez un modèle pour voir ' +
   'le rapport : décisions retenues (avec leurs indices de corroboration), ' +
   'exigences dérivées, éléments écartés, et surtout les <b>points que ' +
-  'l’algorithme ne tranche pas seul</b> — c’est vous, l’expert métier, ' +
-  'qui arbitrez, puis « Réappliquer ». L’algorithme propose, motive et ' +
+  'l’algorithme ne tranche pas seul</b> : c’est vous, l’expert métier, ' +
+  'qui arbitrez, puis « Appliquer avec mes arbitrages ». L’algorithme propose, motive et ' +
   'trace ; il ne devine jamais.</p>';
 const RAPPORT_INV_INITIAL = '<p class="note">Après l’inversion, ' +
   'l’application ré-exécute automatiquement la transformation directe ' +
   'sur le BPMN produit (avec les arbitrages générés) et vérifie que ' +
-  '<b>T(T⁻¹(M)) = M</b> : mêmes sommets, mêmes types, mêmes exigences.</p>';
+  '<b>T(T⁻¹(M)) = M</b> : mêmes sommets, mêmes types, mêmes exigences. ' +
+  'L’égalité vaut pour un DRD produit par la transformation (toutes les ' +
+  'exigences arrivent sur une décision, aucun nœud isolé) ; pour un autre ' +
+  'DRD, le rapport signale l’écart.</p>';
 
 function recreer(vue, nomClasse, conteneur, contenu){
   try { if (vue) vue.destroy(); } catch (e) {}
@@ -571,7 +575,7 @@ function effacerAvant(silencieux){
   $("actionsArbitrage").style.display = "none";
   $("rapport").innerHTML = RAPPORT_INITIAL;
   if (silencieux !== true)
-    message("Espace de travail effacé — déposez un nouveau diagramme.");
+    message("Espace de travail effacé : déposez un nouveau diagramme.");
 }
 
 function effacerRetour(silencieux){
@@ -590,7 +594,7 @@ function effacerRetour(silencieux){
   $("actionsInverse").style.display = "none";
   $("rapportInverse").innerHTML = RAPPORT_INV_INITIAL;
   if (silencieux !== true)
-    message("Espace de travail effacé — déposez un nouveau diagramme.");
+    message("Espace de travail effacé : déposez un nouveau diagramme.");
 }
 $("btEffacer").onclick = () => effacerAvant(false);
 $("btEffacerInv").onclick = () => effacerRetour(false);
@@ -727,7 +731,7 @@ async function lancerTransformation(){
     await montrerDmn(vueDmn, "vueDmn", d.dmn);
     afficherRapport(d.rapport);
     $("etatDrd").innerHTML = d.rapport.acyclique
-      ? '<span class="etat ok">acyclique · conforme</span>'
+      ? '<span class="etat ok">acyclique, conforme</span>'
       : '<span class="etat non">cycle détecté !</span>';
     ["btTelechargerDmn","btRapportPdf",
      "btTelechargerArbitrages"].forEach(b => $(b).disabled = false);
@@ -766,7 +770,9 @@ async function chargerExtensions(){
            + '</span></label>';
     });
     h += '<p class="note" style="margin:6px 0 0">Sans case cochée, c’est ' +
-         'l’algorithme de référence qui s’applique ; la variante retenue est ' +
+         'l’algorithme raffiné qui s’applique ; depuis la version 1.3.0 il ' +
+         'comprend les événements conditionnels, les données du processus et ' +
+         'les noms suggérés. La variante retenue est ' +
          'consignée dans le registre des expérimentations.</p>';
     $("listeExtensions").innerHTML = h;
   } catch (err) { $("listeExtensions").innerHTML =
@@ -784,7 +790,7 @@ function afficherExperimentation(x){
   const e = $("etatRegistre");
   if (!x){ e.textContent = "registre suspendu"; return; }
   if (x.erreur){ e.textContent = "enregistrement impossible : " + x.erreur; return; }
-  e.textContent = "cette extraction : " + x.experience + " · code du modèle " +
+  e.textContent = "cette extraction : " + x.experience + ", code du modèle " +
                   x.code_modele;
   message("Expérimentation " + x.experience + " consignée dans le registre.");
   compterRegistre();
@@ -795,7 +801,7 @@ async function compterRegistre(){
     const e = $("etatRegistre");
     if (!d.actif){ e.textContent = "registre suspendu"; return; }
     const debut = e.textContent && e.textContent.indexOf("cette extraction") === 0
-      ? e.textContent + " · " : "";
+      ? e.textContent + " ; " : "";
     e.textContent = debut + d.nombre + " expérimentation(s) enregistrée(s)";
   } catch (err) { /* serveur absent : le bandeau de compatibilité le signale */ }
 }
@@ -818,7 +824,7 @@ async function voirRegistre(){
      ["décisions / expér.", m.decisions], ["exigences / expér.", m.ef_exigences],
      ["points expert / expér.", m.points_expert],
      ["questions / décision", m.questions_par_decision]].forEach(([n, v]) =>
-      h += '<div class="compteur"><b>' + (v === "" || v == null ? "–" : v) +
+      h += '<div class="compteur"><b>' + (v === "" || v == null ? "-" : v) +
            '</b><span>' + n + '</span></div>');
     h += '</div><h3>Dernières expérimentations (les plus récentes en tête)</h3>' +
       '<div style="overflow:auto"><table><tr><th>Expérience</th><th>Date</th>' +
@@ -830,7 +836,7 @@ async function voirRegistre(){
         "contexte", "arbitrages", "decisions", "donnees_entree",
         "sources_connaissance", "bkm", "ef_exigences", "points_expert",
         "precision", "rappel", "acyclique", "duree_totale_ms"].map(c =>
-          '<td>' + echapper(l[c] === "" || l[c] == null ? "–" :
+          '<td>' + echapper(l[c] === "" || l[c] == null ? "-" :
             (c === "horodatage" ? String(l[c]).replace("T", " ") : l[c])) +
           '</td>').join("") + '</tr>';
     });
@@ -865,7 +871,7 @@ function afficherRapport(r){
   if (r.extensions && r.extensions.length)
     h += '<p class="note">Variante : <b>' + echapper(r.variante) + '</b> (extensions '
        + 'actives : ' + echapper(r.extensions.join(", ")) + ')'
-       + (r.logique ? ' · ' + Object.keys(r.logique).length
+       + (r.logique ? ' ; ' + Object.keys(r.logique).length
           + ' table(s) de décision dans le DMN produit' : '') + '</p>';
 
   h += '<h3>Décisions retenues (DA)</h3><table>'
@@ -873,7 +879,7 @@ function afficherRapport(r){
      + '<th>Renommer</th></tr>';
   r.decisions.forEach(d => {
     h += '<tr><td><span class="pastille">P₁</span> ' + echapper(d.nom)
-       + '</td><td>' + echapper(d.motif || "—")
+       + '</td><td>' + echapper(d.motif || "-")
        + '</td><td><input type="text" data-renomme="' + echapper(d.origine)
        + '" value="' + echapper(
            (arbitrages.renommages[d.origine] || ""))
@@ -896,11 +902,11 @@ function afficherRapport(r){
     Object.keys(r.logique).forEach(did => {
       const t = r.logique[did];
       const entrees = t.entrees || [];
-      h += '<p><b>' + echapper(nomDecision[did] || did) + '</b> — politique '
-         + echapper(t.politique || "UNIQUE") + ' · '
+      h += '<p><b>' + echapper(nomDecision[did] || did) + '</b> : politique '
+         + echapper(t.politique || "UNIQUE") + ', '
          + (t.executable ? '<span class="etat ok">exécutable</span>'
                          : '<span class="etat non">à compléter</span>')
-         + ' · sortie « ' + echapper(t.passerelle) + ' »</p>';
+         + ', sortie « ' + echapper(t.passerelle) + ' »</p>';
       h += '<table><tr>' + entrees.map(c => '<th>' + echapper(c.libelle || c.variable)
          + '<br><span class="note">' + echapper(c.variable) + ' : ' + echapper(c.type)
          + (c.source === "condition" ? ', condition de flux' : c.source === "question" ? ', question de la passerelle' : '')
@@ -923,9 +929,9 @@ function afficherRapport(r){
   r.bkms.forEach(n => lignes.push(["Modèle de connaissance métier", n.nom, "P₆"]));
   if (lignes.length){
     h += '<h3>Autres sommets dérivés</h3><table><tr><th>Type</th><th>Nom</th>'
-       + '<th>Pattern</th></tr>';
+       + '<th>Patron</th></tr>';
     lignes.forEach(([t,n,p]) => h += '<tr><td>'+t+'</td><td>'+echapper(n)
-       + '</td><td><span class="pastille">'+ (p||"—") +'</span></td></tr>');
+       + '</td><td><span class="pastille">'+ (p||"-") +'</span></td></tr>');
     h += '</table>';
   }
 
@@ -946,21 +952,21 @@ function afficherRapport(r){
         const nomR = p.cle.replace(/^ressource:/, "");
         h += selection("ressource", nomR,
           [["","Laisser à l’étude"],
-           ["KS","Elle gouverne → source de connaissance"],
-           ["non","Elle applique seulement → écarter"]],
+           ["KS","Elle gouverne : source de connaissance"],
+           ["non","Elle applique seulement : écarter"]],
           arbitrages.ressources[nomR] || "");
       } else if (p.categorie === "condition"){
         h += selection("annotation", p.cle,
           [["","Laisser à l’étude"],
            ["I","C’est une donnée d’entrée de la décision"],
-           ["non","Variable technique → écarter"]],
+           ["non","Variable technique : écarter"]],
           arbitrages.annotations[p.cle] || "");
       } else {
         h += selection("annotation", p.cle,
           [["","Laisser à l’étude"],
            ["I","Donnée d’entrée"], ["KS","Source de connaissance"],
            ["BKM","Modèle de connaissance métier (règle)"],
-           ["non","Décorative → écarter"]],
+           ["non","Décorative : écarter"]],
           arbitrages.annotations[p.cle] || "");
       }
       h += '</td></tr>';
@@ -1016,8 +1022,8 @@ function rapportAvantEnTexte(r){
   const arcs = liste => (liste || []).map(([u, v]) =>
     "    " + (noms[u] || u) + "  vers  " + (noms[v] || v)).join("\n") || "    (aucune)";
   const L = [];
-  L.push("RAPPORT D'EXTRACTION  BPMN DMN (DRD)");
-  L.push("Modèle : " + (r.nom || "—"));
+  L.push("RAPPORT D'EXTRACTION  BPMN vers DMN (DRD)");
+  L.push("Modèle : " + (r.nom || "-"));
   L.push("Date : " + new Date().toLocaleString("fr-FR"));
   L.push(LIGNE);
   L.push("RÉSUMÉ DU DRD EXTRAIT");
@@ -1038,15 +1044,15 @@ function rapportAvantEnTexte(r){
   L.push(LIGNE);
   L.push("DÉCISIONS RETENUES (DA)");
   (r.decisions || []).forEach(d =>
-    L.push("  • " + d.nom + "\n      motif : " + (d.motif || "—")));
+    L.push("  - " + d.nom + "\n      motif : " + (d.motif || "-")));
   L.push("");
   L.push("AUTRES SOMMETS DÉRIVÉS");
   (r.inputs || []).forEach(n =>
-    L.push("  • Donnée d'entrée [" + (n.pattern || "—") + "] : " + n.nom));
+    L.push("  -Donnée d'entrée [" + (n.pattern || "-") + "] : " + n.nom));
   (r.sources || []).forEach(n =>
-    L.push("  • Source de connaissance [" + (n.pattern || "—") + "] : " + n.nom));
+    L.push("  -Source de connaissance [" + (n.pattern || "-") + "] : " + n.nom));
   (r.bkms || []).forEach(n =>
-    L.push("  • Modèle de connaissance métier : " + n.nom));
+    L.push("  -Modèle de connaissance métier : " + n.nom));
   L.push(LIGNE);
   L.push("EXIGENCES");
   L.push("  Information (IR) :");  L.push(arcs(r.IR));
@@ -1066,47 +1072,47 @@ function rapportAvantEnTexte(r){
 
 function rapportInverseEnTexte(r){
   const L = [];
-  L.push("RAPPORT D'INVERSION  DMN (DRD) BPMN");
+  L.push("RAPPORT D'INVERSION  DMN (DRD) vers BPMN");
   L.push("Date : " + new Date().toLocaleString("fr-FR"));
   L.push(LIGNE);
   const res = r.resume || {};
   L.push("DRD LU : " + res.decisions + " décision(s), " + res.inputs +
          " donnée(s), " + res.sources + " source(s), " + res.bkm +
-         " BKM — IR " + res.IR + " / KR " + res.KR + " / AR " + res.AR);
+         " BKM ; IR " + res.IR + " / KR " + res.KR + " / AR " + res.AR);
   L.push("ALLER-RETOUR T(T⁻¹(M)) = M : " +
          (r.aller_retour ? "vérifié (le BPMN reconstruit redonne le DRD "
-          + "de départ à l'identique)" : "échec — " +
+          + "de départ à l'identique)" : "échec : " +
           (r.ecarts || []).join(" ; ")));
   L.push(LIGNE);
   L.push("DÉCISIONS VERS STRUCTURE DE PROCESSUS RECONSTRUITE");
   (r.decisions || []).forEach(d =>
-    L.push("  • " + d.nom + "\n      tâche : " + d.tache +
+    L.push("  - " + d.nom + "\n      tâche : " + d.tache +
            "\n      passerelle : " + d.passerelle +
            "  |  branche d'arrêt : " + d.fin_arret));
   L.push("");
   L.push("DONNÉES D'ENTRÉE VERS OBJETS DE DONNÉES (P2)");
   (r.inputs || []).forEach(i =>
-    L.push("  • " + i.nom + "  — lue par : " +
-           (i.lecteurs || []).join(" · ")));
+    L.push("  - " + i.nom + ", lue par : " +
+           (i.lecteurs || []).join(", ")));
   L.push("");
   L.push("LIENS ENTRE DÉCISIONS VERS OBJETS « RÉSULTAT » (P4)");
   (r.resultats || []).length
-    ? r.resultats.forEach(x => L.push("  • " + x.source + "  vers  [" +
+    ? r.resultats.forEach(x => L.push("  - " + x.source + "  vers  [" +
         x.objet + "]  vers  " + x.cible))
     : L.push("  (aucun)");
   L.push("");
   L.push("SOURCES ET BKM VERS ANNOTATIONS ARBITRÉES (P6)");
   (r.annotations || []).length
-    ? r.annotations.forEach(a => L.push("  • " + a.nom + "\n      " +
-        a.genre + " — associée à : " + (a.cibles || []).join(" · ")))
+    ? r.annotations.forEach(a => L.push("  - " + a.nom + "\n      " +
+        a.genre + ", associée à : " + (a.cibles || []).join(", ")))
     : L.push("  (aucune)");
   if (r.arbitrages_generes){
     L.push(LIGNE);
     L.push("FICHIER D'ARBITRAGES GÉNÉRÉ : " +
            r.arbitrages_generes.annotations + " verdict(s) d'annotation, " +
            r.arbitrages_generes.renommages + " renommage(s), " +
-           r.arbitrages_generes.noms + " libellé(s) restitué(s) — il " +
-           "garantit l'aller-retour.");
+           r.arbitrages_generes.noms + " libellé(s) restitué(s) : " +
+           "l'aller-retour se rejoue avec lui.");
   }
   return L.join("\n") + "\n";
 }
@@ -1131,7 +1137,7 @@ function imprimerEnPdf(titre, texte){
 $("btTelechargerDmn").onclick = () =>
   dmnProduit && telecharger("modele.drd.dmn", dmnProduit);
 $("btRapportPdf").onclick = () =>
-  rapportCourant && imprimerEnPdf("Rapport d'extraction BPMN DMN",
+  rapportCourant && imprimerEnPdf("Rapport d'extraction BPMN vers DMN",
     rapportAvantEnTexte(rapportCourant));
 $("btTelechargerArbitrages").onclick = () => {
   recolterArbitrages();
@@ -1220,13 +1226,13 @@ function afficherRapportInverse(r){
   [["décisions",res.decisions],["données d’entrée",res.inputs],
    ["sources",res.sources],["BKM",res.bkm],["IR",res.IR],
    ["KR",res.KR],["AR",res.AR]].forEach(([n,v]) =>
-    h += '<div class="compteur"><b>'+(v == null ? "–" : v)+'</b><span>'+n+'</span></div>');
+    h += '<div class="compteur"><b>'+(v == null ? "-" : v)+'</b><span>'+n+'</span></div>');
   h += '</div>';
 
   h += r.aller_retour
     ? '<p class="etat ok">Aller-retour exact T(T⁻¹(M)) = M : la '
       + 'transformation directe, appliquée au BPMN reconstruit avec les '
-      + 'arbitrages générés, redonne le DRD de départ à l’identique — '
+      + 'arbitrages générés, redonne le DRD de départ à l’identique : '
       + 'sommets, types et exigences.</p>'
     : '<div class="avertissement">Écarts d’aller-retour : '
       + echapper((r.ecarts || []).join(" ; ")) + '</div>';
@@ -1242,15 +1248,15 @@ function afficherRapportInverse(r){
     h += '</table>';
   }
   if (r.inputs && r.inputs.length){
-    h += '<h3>Données d’entrée vers objets de données (pattern P₂)</h3>'
+    h += '<h3>Données d’entrée vers objets de données (patron P₂)</h3>'
        + '<table><tr><th>Donnée d’entrée (DMN)</th>'
        + '<th>Lue par les tâches</th></tr>';
     r.inputs.forEach(i0 => h += '<tr><td>' + echapper(i0.nom) + '</td><td>'
-       + echapper((i0.lecteurs || []).join(" · ")) + '</td></tr>');
+       + echapper((i0.lecteurs || []).join(", ")) + '</td></tr>');
     h += '</table>';
   }
   if (r.resultats && r.resultats.length){
-    h += '<h3>Liens entre décisions vers objets « Résultat » (pattern P₄)</h3>'
+    h += '<h3>Liens entre décisions vers objets « Résultat » (patron P₄)</h3>'
        + '<table><tr><th>Décision amont</th><th>Objet créé</th>'
        + '<th>Décision aval (lectrice)</th></tr>';
     r.resultats.forEach(x => h += '<tr><td>' + echapper(x.source)
@@ -1259,20 +1265,20 @@ function afficherRapportInverse(r){
     h += '</table>';
   }
   if (r.annotations && r.annotations.length){
-    h += '<h3>Sources et BKM vers annotations arbitrées (pattern P₆)</h3>'
+    h += '<h3>Sources et BKM vers annotations arbitrées (patron P₆)</h3>'
        + '<table><tr><th>Élément du DRD</th><th>Nature</th>'
        + '<th>Annotation associée aux tâches</th></tr>';
     r.annotations.forEach(a0 => h += '<tr><td>' + echapper(a0.nom)
        + '</td><td>' + echapper(a0.genre) + '</td><td>'
-       + echapper((a0.cibles || []).join(" · ")) + '</td></tr>');
+       + echapper((a0.cibles || []).join(", ")) + '</td></tr>');
     h += '</table>';
   }
   if (r.arbitrages_generes){
     h += '<p class="note">Fichier d’arbitrages généré : '
        + r.arbitrages_generes.annotations + ' verdict(s) d’annotation, '
        + r.arbitrages_generes.renommages + ' renommage(s), '
-       + r.arbitrages_generes.noms + ' libellé(s) exact(s) restitué(s) — '
-       + 'c’est lui qui garantit l’aller-retour ; téléchargez-le avec le '
+       + r.arbitrages_generes.noms + ' libellé(s) exact(s) restitué(s) : '
+       + 'l’aller-retour se rejoue avec lui ; téléchargez-le avec le '
        + '.bpmn (bouton ci-dessus).</p>';
   }
   $("rapportInverse").innerHTML = h;
@@ -1282,7 +1288,7 @@ $("btAccueilBasInv").onclick = retourAccueil;
 $("btTelechargerBpmnInv").onclick = () =>
   bpmnInverse && telecharger("modele.inverse.bpmn", bpmnInverse);
 $("btRapportInvPdf").onclick = () =>
-  rapportInverseCourant && imprimerEnPdf("Rapport d'inversion DMN BPMN",
+  rapportInverseCourant && imprimerEnPdf("Rapport d'inversion DMN vers BPMN",
     rapportInverseEnTexte(rapportInverseCourant));
 $("btTelechargerArbInv").onclick = () =>
   arbitragesInverse && telecharger("arbitrages.aller-retour.json",
@@ -1397,9 +1403,9 @@ function afficherRapportCo(r){
   let h = '<div class="compteurs">'
     + '<div class="compteur"><b>' + r.appliques + '</b><span>modifications appliquées</span></div>'
     + '<div class="compteur"><b>' + r.non_appliques + '</b><span>non appliquées</span></div>'
-    + '<div class="compteur"><b>' + (r.resume.decisions == null ? "–" : r.resume.decisions)
+    + '<div class="compteur"><b>' + (r.resume.decisions == null ? "-" : r.resume.decisions)
     + '</b><span>décisions du DRD</span></div>'
-    + '<div class="compteur"><b>' + (r.resume.exigences == null ? "–" : r.resume.exigences)
+    + '<div class="compteur"><b>' + (r.resume.exigences == null ? "-" : r.resume.exigences)
     + '</b><span>exigences</span></div></div>';
   h += r.coherent
     ? '<p class="etat ok">Cohérence rétablie : la transformation du BPMN mis à jour, avec '
@@ -1431,7 +1437,7 @@ function afficherRapportImpact(r){
    ["nouveaux", res.sommets_nouveaux], ["disparus", res.sommets_disparus],
    ["exigences conservées", res.exigences_conservees], ["nouvelles", res.exigences_nouvelles],
    ["invalidées", res.exigences_invalidees]].forEach(([n, v]) =>
-     h += '<div class="compteur"><b>' + (v == null ? "–" : v) + '</b><span>' + n + '</span></div>');
+     h += '<div class="compteur"><b>' + (v == null ? "-" : v) + '</b><span>' + n + '</span></div>');
   h += '</div>';
   h += r.identique ? '<p class="etat ok">Le processus déposé redonne exactement le DRD déposé.</p>'
     : '<div class="avertissement">Le DRD change : ' + echapper((r.ecarts || []).join(" ; ")) + '</div>';
@@ -1460,34 +1466,34 @@ function afficherRapportImpact(r){
 function rapportCoEnTexte(r){
   const L = [];
   if (modeCo === "impact"){
-    L.push("RAPPORT D'IMPACT  BPMN modifié -> DRD");
+    L.push("RAPPORT D'IMPACT  BPMN modifié vers DRD");
     L.push("Date : " + new Date().toLocaleString("fr-FR"));
     L.push(LIGNE);
     L.push("DRD identique : " + (r.identique ? "oui" : "non"));
     ["sommets_disparus", "sommets_renommes", "sommets_nouveaux"].forEach(k => {
       (r[k] || []).forEach(x => L.push("  [" + k.replace("sommets_", "") + "] " + x.type + " « " + x.nom + " »"
-        + (x.ancien_nom ? " (était « " + x.ancien_nom + " »)" : "") + " — élément BPMN " + x.origine));
+        + (x.ancien_nom ? " (était « " + x.ancien_nom + " »)" : "") + ", élément BPMN " + x.origine));
     });
     (r.exigences_invalidees || []).forEach(x => L.push("  [exigence invalidée] " + x.de + " -> " + x.vers + " (" + x.pattern + ") " + x.motif));
     (r.exigences_nouvelles || []).forEach(x => L.push("  [exigence nouvelle] " + x.de + " -> " + x.vers + " (" + x.pattern + ")"));
     (r.tables || []).forEach(t => L.push("  [table] " + t.decision + " : " + t.etat));
     return L.join("\n") + "\n";
   }
-  L.push("RAPPORT DE CO-ÉVOLUTION  DRD modifié -> BPMN");
+  L.push("RAPPORT DE CO-ÉVOLUTION  DRD modifié vers BPMN");
   L.push("Date : " + new Date().toLocaleString("fr-FR"));
   L.push(LIGNE);
   (r.changements || []).forEach(c => L.push("  [" + (c.applique ? "ok" : "--") + "] " + c.genre
     + " : " + c.detail + (c.motif ? "\n        motif : " + c.motif : "")));
   L.push("");
   L.push("Modifications : " + r.appliques + " appliquée(s), " + r.non_appliques + " non appliquée(s)");
-  L.push("Cohérence T(BPMN mis à jour) = DRD modifié : " + (r.coherent ? "vérifiée" : "écart — " + (r.ecarts || []).join(" ; ")));
+  L.push("Cohérence T(BPMN mis à jour) = DRD modifié : " + (r.coherent ? "vérifiée" : "écart : " +(r.ecarts || []).join(" ; ")));
   return L.join("\n") + "\n";
 }
 $("btTelechargerBpmnCo").onclick = () => bpmnCoSortie && telecharger("modele.synchronise.bpmn", bpmnCoSortie);
 $("btTelechargerArbCo").onclick = () => arbitragesCoSortie &&
   telecharger("arbitrages.synchronise.json", JSON.stringify(arbitragesCoSortie, null, 2), "application/json");
 $("btRapportCoPdf").onclick = () => rapportCoCourant &&
-  imprimerEnPdf(modeCo === "impact" ? "Rapport d'impact BPMN DRD" : "Rapport de co-évolution DMN BPMN",
+  imprimerEnPdf(modeCo === "impact" ? "Rapport d'impact BPMN vers DRD" : "Rapport de co-évolution DMN vers BPMN",
                 rapportCoEnTexte(rapportCoCourant));
 
 /* ?auto=5 : test de bout en bout de la co-évolution : exemple -> extraction ->

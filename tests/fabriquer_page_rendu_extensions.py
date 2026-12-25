@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Fabrique ui/test-rendu-extensions.html : vérification headless du rendu
 d'un DMN produit avec toutes les extensions de l'algorithme (tables de
-décision squelettes, données d'entrée P7 après arbitrage).
+décision, données d'entrée P7 après arbitrage).
 
 Le DMN est celui du modèle corpus/credit-bancaire.bpmn. Le <title> de la
 page reçoit « RENDU-OK dmn=<formes> vues=drd,decisionTable,... » si dmn-js

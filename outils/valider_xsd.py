@@ -5,8 +5,7 @@ Validation de conformité contre les schémas XSD de l'OMG :
   - les BPMN produits (inverse, jeux d'essai) -> BPMN20.xsd (spéc. BPMN 2.0)
 
 Usage : python outils/valider_xsd.py
-(nécessite lxml et build-xsd/ ; outil de contrôle du développeur, l'application
-elle-même n'en a pas besoin et reste sans dépendance)
+(nécessite lxml et les schémas de build-xsd/)
 """
 import glob
 import io
@@ -50,7 +49,7 @@ for chemin in (sorted(glob.glob(os.path.join(RACINE, "corpus", "*.bpmn")))
     valider(dmn, XSD_DMN, "dmn", "DRD de " + os.path.basename(chemin))
 
 # 1 bis. les mêmes corpus avec toutes les extensions de l'algorithme
-# (tables de décision squelettes, P7 après arbitrage...)
+# (tables de décision, P7 après arbitrage...)
 from bpmn2dmn.extensions import TOUTES
 from bpmn2dmn.qualification import Arbitrages
 for chemin in (sorted(glob.glob(os.path.join(RACINE, "corpus", "*.bpmn")))
@@ -92,13 +91,12 @@ bpmn_gen, _ = generer(4242)
 valider(ajouter_di(bpmn_gen), XSD_BPMN, "bpmn",
         "modèle généré + mise en page auto")
 
-# 5. les BPMN mis à jour par la co-évolution (version 1.2) : sur chaque jeu
+# 5. les BPMN mis à jour par la co-évolution : sur chaque jeu
 # d'essai Camunda (fichiers conformes au schéma), la première décision est
 # renommée, une donnée et une source nouvelles lui sont ajoutées, une décision
 # nouvelle qui la requiert est insérée, la première règle de sa table est
 # écrite ; le BPMN mis à jour doit rester conforme et redonner le DRD modifié
 from bpmn2dmn import coevolution
-from bpmn2dmn.metamodeles import DECISION
 for chemin in sorted(glob.glob(os.path.join(RACINE, "jeux-test-camunda", "*.bpmn"))):
     texte = io.open(chemin, encoding="utf-8").read()
     mf0 = transformer(parser_bpmn(chemin), extensions={"logique"})

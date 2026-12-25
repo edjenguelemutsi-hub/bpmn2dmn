@@ -3,8 +3,8 @@
 Validation : invariants formels, mesure contre une référence experte,
 comparaison à l'oracle du générateur, équivalence d'aller-retour.
 
-Les invariants vérifiés sur tout Mf produit sont les propriétés démontrées
-dans le cadre formel ; une violation est un défaut de l'implémentation,
+Les invariants vérifiés sur tout Mf produit sont les propriétés énoncées
+dans le cadre formel, contrôlées ici à chaque exécution ; une violation est un défaut de l'implémentation,
 non une affaire d'interprétation :
 
   I1  typage total : chaque sommet a un type de Tf ;

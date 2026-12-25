@@ -3,7 +3,8 @@
 Évalue, sur les modèles du corpus qui ont une référence experte (.gold),
 les variantes du prédicat de corroboration kappa :
 
-  position            : passerelle exclusive ou inclusive à la suite
+  position            : passerelle exclusive ou inclusive de branchement
+                        (au moins deux flux sortants) à la suite
   lexique             : verbe du lexique fermé Λ dans le libellé
   semantique          : indice sémantique (modèle de langue léger)
   reference           : position ou lexique (l'outil tel que publié)
@@ -89,7 +90,9 @@ def principal() -> int:
          "validation croisée précision %.3f / rappel %.3f."
          % (ind.seuil, ind.parametres["apprentissage"]["exemples"],
             ind.parametres["validation_croisee"]["precision"],
-            ind.parametres["validation_croisee"]["rappel"]), "",
+            ind.parametres["validation_croisee"]["rappel"]),
+         "Le score de chaque libellé est calculé isolément : il ne dépend que "
+         "de ce libellé.", "",
          "| Variante | " + " | ".join("%s (P / R)" % g for g in groupes)
          + " | Total (P / R) | retenues | à tort | manquées |",
          "|---|" + "---|" * (len(groupes) + 4)]
@@ -120,7 +123,7 @@ def principal() -> int:
                  % (l[1], l[3], "oui" if l[4] else "non", "oui" if l[5] else "non",
                     "oui" if l[6] else "non", "oui" if l[7] else "non", l[8]))
     texte = "\n".join(L) + "\n"
-    print(texte if not args.sortie else "\n".join(L[:12]))
+    print(texte if not args.sortie else "\n".join(L[:13]))
     if args.sortie:
         with open(args.sortie, "w", encoding="utf-8") as f:
             f.write(texte)

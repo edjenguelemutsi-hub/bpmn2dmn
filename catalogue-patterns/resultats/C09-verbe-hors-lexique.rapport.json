@@ -8,6 +8,7 @@
     "candidat"
   ],
   "ecartes": [],
+  "noms_suggeres": [],
   "acyclique": true,
   "invariants_violes": [],
   "anomalies_source": [],
@@ -27,7 +28,7 @@
     {
       "categorie": "candidat",
       "objet": "Valider le dossier de l'opérateur",
-      "motif": "tâche utilisateur : rien n'indique qu'une décision y est prise (pas de verbe de décision dans son nom, pas de passerelle de choix à sa suite) — est-ce une décision ?",
+      "motif": "tâche utilisateur : rien n'indique qu'une décision y est prise (pas de verbe de décision dans son nom, pas de passerelle de choix à sa suite). Est-ce une décision ?",
       "proposition": ""
     }
   ],

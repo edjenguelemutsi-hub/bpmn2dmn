@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions__valuation_des_offres_d_un_appel_d_offre"
+             name="Évaluation des offres d'un appel d'offres"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.3.1">
+  <decision id="Decision_t4" name="Vérifier la conformité administrative des offres">
+    <extensionElements><bpmn2dmn:trace source="t4" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do1"/></informationRequirement>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_ds1"/></informationRequirement>
+  </decision>
+  <decision id="Decision_t5" name="Coter les offres techniques">
+    <extensionElements><bpmn2dmn:trace source="t5" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do1"/></informationRequirement>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do3"/></informationRequirement>
+    <knowledgeRequirement id="kr1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredKnowledge href="#BKM_an2"/></knowledgeRequirement>
+  </decision>
+  <decision id="Decision_t6" name="Statuer sur l'attribution du marché">
+    <extensionElements><bpmn2dmn:trace source="t6" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir5"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do2"/></informationRequirement>
+    <informationRequirement id="ir6"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_t5"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_an1"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_t8" name="Apprécier la recevabilité des recours">
+    <extensionElements><bpmn2dmn:trace source="t8" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir7"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do5"/></informationRequirement>
+  </decision>
+  <businessKnowledgeModel id="BKM_an2" name="Règle : Formule de pondération technique et financière des offres">
+    <extensionElements><bpmn2dmn:trace source="an2" pattern="P6"/></extensionElements>
+  </businessKnowledgeModel>
+  <inputData id="InputData_do1" name="Offres techniques">
+    <extensionElements><bpmn2dmn:trace source="do1" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_ds1" name="Registre des prestataires">
+    <extensionElements><bpmn2dmn:trace source="ds1" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_do3" name="Cahier des charges">
+    <extensionElements><bpmn2dmn:trace source="do3" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_do2" name="Offres financières">
+    <extensionElements><bpmn2dmn:trace source="do2" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_do5" name="Mémoire de recours">
+    <extensionElements><bpmn2dmn:trace source="do5" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_an1" name="Code des marchés publics : règles de passation et de publicité">
+    <extensionElements><bpmn2dmn:trace source="an1" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD__valuation_des_offres_d_un_appel_d_o">
+      <dmndi:DMNShape id="s_Decision_t4" dmnElementRef="Decision_t4">
+        <dc:Bounds x="40" y="220" width="238" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_do1" dmnElementRef="InputData_do1">
+        <dc:Bounds x="368" y="400" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_ds1" dmnElementRef="InputData_ds1">
+        <dc:Bounds x="90" y="400" width="137" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t5" dmnElementRef="Decision_t5">
+        <dc:Bounds x="618" y="220" width="187" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_BKM_an2" dmnElementRef="BKM_an2">
+        <dc:Bounds x="328" y="222" width="230" height="76"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_do3" dmnElementRef="InputData_do3">
+        <dc:Bounds x="644" y="400" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t6" dmnElementRef="Decision_t6">
+        <dc:Bounds x="714" y="40" width="206" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_an1" dmnElementRef="KnowledgeSource_an1">
+        <dc:Bounds x="980" y="42" width="230" height="76"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_do2" dmnElementRef="InputData_do2">
+        <dc:Bounds x="855" y="230" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t8" dmnElementRef="Decision_t8">
+        <dc:Bounds x="1080" y="220" width="211" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_do5" dmnElementRef="InputData_do5">
+        <dc:Bounds x="1118" y="400" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="392" y="400"/><di:waypoint x="235" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="159" y="400"/><di:waypoint x="159" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="478" y="400"/><di:waypoint x="652" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="712" y="400"/><di:waypoint x="712" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_kr1" dmnElementRef="kr1">
+        <di:waypoint x="558" y="260"/><di:waypoint x="618" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir5" dmnElementRef="ir5">
+        <di:waypoint x="879" y="230"/><di:waypoint x="883" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir6" dmnElementRef="ir6">
+        <di:waypoint x="771" y="220"/><di:waypoint x="751" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="980" y="80"/><di:waypoint x="920" y="80"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir7" dmnElementRef="ir7">
+        <di:waypoint x="1186" y="400"/><di:waypoint x="1186" y="300"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

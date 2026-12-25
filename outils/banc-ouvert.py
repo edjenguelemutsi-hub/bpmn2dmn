@@ -48,10 +48,10 @@ from bpmn2dmn import semantique  # noqa: E402
 from bpmn2dmn.inverse import inverser  # noqa: E402
 from bpmn2dmn.metriques import NOMS_COLONNES, mesurer  # noqa: E402
 from bpmn2dmn.parseur import ErreurParseur, parser_bpmn  # noqa: E402
-from bpmn2dmn.qualification import Arbitrages, kappa  # noqa: E402
+from bpmn2dmn.qualification import Arbitrages  # noqa: E402
 from bpmn2dmn.serialiseur import serialiser_dmn  # noqa: E402
-from bpmn2dmn.transformation import TYPES_DA, transformer  # noqa: E402
-from bpmn2dmn.validation import equivalents, verifier_dmn_serialise, verifier_invariants  # noqa: E402
+from bpmn2dmn.transformation import transformer  # noqa: E402
+from bpmn2dmn.validation import equivalents  # noqa: E402
 
 COLONNES_BANC = ["collection", "langue", "exercice", "genre", "fichier", "variante",
                  "lu", "erreur", "determinisme", "activites_generiques_corroborees",
@@ -99,7 +99,7 @@ def _mesurer_modele(chemin, sources, avec_semantique):
                 bpmn2, arb = inverser(mf)
                 mf2 = transformer(parser_bpmn(bpmn2, est_texte=True), Arbitrages.depuis_json(arb))
                 aller_retour = equivalents(mf, mf2)[0]
-            except Exception:                      # pragma: no cover
+            except Exception:
                 aller_retour = False
         ligne = mesurer(mi, mf, reference=None, dmn=dmn, aller_retour=aller_retour,
                         durees={"analyse": (t1 - t0) * 1000, "transformation": (t3 - t2) * 1000,
@@ -141,7 +141,10 @@ def _tableau(lignes, cle, titre):
     for l in lignes:
         groupes[l[cle]].append(l)
     L = ["### %s" % titre, "",
-         "| %s | modèles | lus | activités | candidats DA | retenus DA* | position seule | lexique seul | deux | non corroborés | hors définition corroborées | décisions | exigences | points expert | questions par décision | modèles sans décision |"
+         "| %s | modèles | lus | activités | candidats DA | retenus DA* "
+         "| position seule | lexique seul | deux | non corroborés "
+         "| hors définition corroborées | décisions | exigences | points expert "
+         "| questions par décision | modèles sans décision |"
          % cle,
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for g in sorted(groupes):
@@ -195,7 +198,7 @@ def principal() -> int:
         w.writerow(colonnes)
         for l in lignes:
             w.writerow([l.get(c, "") for c in colonnes])
-    print("résultats :", chemin_csv)
+    print("résultats :", os.path.relpath(chemin_csv, RACINE))
 
     ref = [l for l in lignes if l["variante"] == "reference"]
     lus = [l for l in ref if l["lu"] == 1]
@@ -272,8 +275,8 @@ def principal() -> int:
         types["businessRuleTask"] += int(l["activites_regle_metier"])
         types["task"] += int(l["activites_generiques"])
         types["serviceTask"] += int(l["activites_service"])
-        types["autres"] += int(l["activites_autres"])
-    total_act = sum(types.values())
+    total_act = sum(int(l["activites"]) for l in lus)
+    types["autres"] = total_act - sum(types.values())
     L += ["## Types d'activités rencontrés", "",
           "| type | activités | part |", "|---|---|---|"]
     for t, n in types.most_common():
@@ -301,11 +304,16 @@ def principal() -> int:
     if sem:
         L += ["## Variante « definition-etendue + indice-semantique »", "",
               "L'indice sémantique ne retient jamais seul : il propose. Sur une activité "
-              "hors définition, il compte comme second indice avec la position. Les colonnes "
+              "hors définition, il compte comme second indice avec la position. Le score "
+              "d'un libellé est calculé isolément : il ne dépend que de ce libellé. Les colonnes "
               "donnent, par langue, les activités que le modèle de langue juge décisionnelles, "
               "les candidats que le seul indice sémantique propose à l'expert, et l'effet sur "
               "les décisions retenues et les points soumis à l'expert.", "",
-              "| collection / langue | modèles | activités | jugées décisionnelles par l'indice | candidats DA | proposés par le seul indice sémantique | décisions retenues (étendue) | décisions retenues (étendue + sémantique) | points expert (étendue) | points expert (étendue + sémantique) |",
+              "| collection / langue | modèles | activités "
+              "| jugées décisionnelles par l'indice | candidats DA "
+              "| proposés par le seul indice sémantique | décisions retenues (étendue) "
+              "| décisions retenues (étendue + sémantique) | points expert (étendue) "
+              "| points expert (étendue + sémantique) |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for cle in ("bfr/EN", "bfr/DE", "miwg"):
             def groupe(liste):
@@ -329,7 +337,7 @@ def principal() -> int:
     chemin_md = os.path.join(args.sortie, "synthese.md")
     with open(chemin_md, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
-    print("synthèse :", chemin_md)
+    print("synthèse :", os.path.relpath(chemin_md, RACINE))
     print("\n".join(L[:40]))
     return 0
 

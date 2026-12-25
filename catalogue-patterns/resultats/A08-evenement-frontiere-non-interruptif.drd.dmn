@@ -3,20 +3,24 @@
              xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
              xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
              xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
              id="Definitions__v_nement-fronti_re_non_interruptif"
              name="Événement-frontière non interruptif"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.0">
-  <decision id="D1" name="Statuer sur la demande d'agrément">
-    <informationRequirement id="ir1"><requiredInput href="#I1"/></informationRequirement>
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
+  <decision id="Decision_Tache_2" name="Statuer sur la demande d'agrément">
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_Bord_4"/></informationRequirement>
   </decision>
-  <inputData id="I1" name="Observation de l'opérateur (optionnel)"/>
+  <inputData id="InputData_Bord_4" name="Observation de l'opérateur (optionnel)">
+    <extensionElements><bpmn2dmn:trace source="Bord_4" pattern="P3"/></extensionElements>
+  </inputData>
   <dmndi:DMNDI>
     <dmndi:DMNDiagram id="DRD__v_nement-fronti_re_non_interruptif">
-      <dmndi:DMNShape id="s_D1" dmnElementRef="D1">
+      <dmndi:DMNShape id="s_Decision_Tache_2" dmnElementRef="Decision_Tache_2">
         <dc:Bounds x="80" y="40" width="202" height="80"/>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="s_I1" dmnElementRef="I1">
+      <dmndi:DMNShape id="s_InputData_Bord_4" dmnElementRef="InputData_Bord_4">
         <dc:Bounds x="96" y="240" width="169" height="60"/>
       </dmndi:DMNShape>
       <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">

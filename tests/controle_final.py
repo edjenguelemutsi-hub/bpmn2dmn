@@ -4,8 +4,8 @@ Contrôle final de robustesse : entrées hostiles, dégénérées ou extrêmes.
 
 Règle du contrôle : sur toute entrée, l'algorithme doit soit produire un
 résultat qui respecte les 8 invariants formels et se sérialise/relit
-proprement, soit refuser par une erreur propre (ErreurParseur/ErreurDMN)
-— jamais d'exception imprévue, jamais de sortie invalide.
+proprement, soit refuser par une erreur propre (ErreurParseur/ErreurDMN) :
+jamais d'exception imprévue, jamais de sortie invalide.
 
     python tests/controle_final.py
 """

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Fabrique ui/test-rendu.html : page de vérification headless du rendu.
 
-Embarque le DRD produit (essais/fimex.drd.dmn) et le BPMN inverse
-(essais/fimex.inverse.bpmn) puis les fait importer par dmn-js et bpmn-js.
+Embarque le DRD extrait de corpus/fimex.bpmn et le BPMN que la
+transformation inverse en tire, puis les fait importer par dmn-js et bpmn-js.
 Le résultat est écrit dans le <title> : « RENDU-OK dmn=<n> bpmn=<m> »
 (nombre de formes dessinées) ou « RENDU-ECHEC <message> ».
 """
@@ -13,11 +13,16 @@ import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
+sys.path.insert(0, RACINE)
 
-dmn = io.open(os.path.join(RACINE, "essais", "fimex.drd.dmn"),
-              encoding="utf-8").read()
-bpmn = io.open(os.path.join(RACINE, "essais", "fimex.inverse.bpmn"),
-               encoding="utf-8").read()
+from bpmn2dmn.inverse import inverser
+from bpmn2dmn.parseur import parser_bpmn
+from bpmn2dmn.serialiseur import serialiser_dmn
+from bpmn2dmn.transformation import transformer
+
+mf = transformer(parser_bpmn(os.path.join(RACINE, "corpus", "fimex.bpmn")))
+dmn = serialiser_dmn(mf)
+bpmn, _ = inverser(mf)
 
 page = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="lib/dmn-js-shared.css">

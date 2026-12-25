@@ -20,6 +20,9 @@
   ],
   "points_experts": [],
   "ecartes": [],
+  "noms_suggeres": [
+    "Décider si demande recevable"
+  ],
   "verdict_attendu": "conforme",
   "enseignement": "Le sous-processus replié est traité comme une activité candidate ; la passerelle qui le suit le corrobore."
 }

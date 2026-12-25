@@ -2,14 +2,19 @@
 """
 Les extensions de l'algorithme de transformation.
 
-Chacune répond à une limite établie par le catalogue de patterns. Toutes
-sont désactivées par défaut : l'algorithme de référence produit alors
-exactement les mêmes résultats qu'avant leur introduction. Elles
+Chacune répond à une limite établie par le catalogue de patrons. Toutes
+sont désactivées par défaut : sans extension, les résultats sont ceux de
+l'algorithme raffiné. Elles
 s'activent une à une (`transformer(mi, arbitrages, extensions={...})`,
 option `--extensions` de la ligne de commande, cases à cocher de
 l'application) et la variante retenue est consignée dans le registre des
 expérimentations. Le détail de chaque règle est dans
 `EXTENSIONS-ALGORITHME.md`.
+
+Trois anciennes extensions, qui généralisent un patron existant, sont
+intégrées à l'algorithme raffiné depuis la version 1.3.0 et toujours
+appliquées (`INTEGREES`) : les nommer comme extension est refusé avec un
+message qui le dit.
 """
 from __future__ import annotations
 
@@ -25,19 +30,10 @@ EXTENSIONS: "OrderedDict[str, str]" = OrderedDict([
      "Les variables lues dans les conditions des flux sortants des passerelles "
      "qui suivent une décision sont proposées comme données d'entrée (P7), "
      "créées après arbitrage."),
-    ("evenements-conditionnels",
-     "Un événement à définition conditionnelle (condition sur des données) est "
-     "porteur : il alimente la décision comme un message (P3)."),
-    ("donnees-processus",
-     "Les données d'entrée et de sortie déclarées au niveau du processus "
-     "(ioSpecification) sont traitées comme des objets de données (P2)."),
     ("roles-gouvernants",
      "Un couloir dont le nom porte un indice de gouvernance (comité, "
      "directeur, signataire...) est proposé comme source de connaissance, "
      "l'expert confirmant (P5)."),
-    ("noms-suggeres",
-     "Pour une décision retenue par la seule position, un nom est suggéré "
-     "d'après la question de la passerelle qui la suit (delta)."),
     ("logique",
      "Chaque décision suivie d'une passerelle reçoit dans le DMN une table de "
      "décision : entrées = ses exigences et les variables lues dans les "
@@ -52,10 +48,26 @@ EXTENSIONS: "OrderedDict[str, str]" = OrderedDict([
 
 TOUTES = frozenset(EXTENSIONS)
 
+# Les généralisations intégrées à l'algorithme raffiné depuis la version
+# 1.3.0 : toujours appliquées, elles ne sont plus des extensions.
+VERSION_INTEGRATION = "1.3.0"
+INTEGREES: "OrderedDict[str, str]" = OrderedDict([
+    ("evenements-conditionnels",
+     "Un événement à définition conditionnelle (condition sur des données) est "
+     "porteur : il alimente la décision comme un message (P3)."),
+    ("donnees-processus",
+     "Les données d'entrée et de sortie déclarées au niveau du processus "
+     "(ioSpecification) sont traitées comme des objets de données (P2)."),
+    ("noms-suggeres",
+     "Pour une décision retenue par la seule position, un nom est suggéré "
+     "d'après la question de la passerelle qui la suit (delta)."),
+])
+
 
 def normaliser_extensions(valeur: Union[None, str, Iterable[str]]) -> FrozenSet[str]:
     """Un ensemble d'extensions valides à partir d'une chaîne (« a,b »,
-    « toutes ») ou d'une liste ; un nom inconnu lève ValueError."""
+    « toutes ») ou d'une liste ; un nom inconnu lève ValueError, de même
+    qu'une ancienne extension intégrée à l'algorithme raffiné."""
     if valeur is None:
         return frozenset()
     if isinstance(valeur, str):
@@ -63,6 +75,12 @@ def normaliser_extensions(valeur: Union[None, str, Iterable[str]]) -> FrozenSet[
     else:
         noms = [str(x).strip() for x in valeur]
     noms = [n for n in noms if n]
+    integrees = [n for n in noms if n in INTEGREES]
+    if integrees:
+        raise ValueError(
+            "%s : intégrée à l'algorithme raffiné depuis la version %s, "
+            "toujours appliquée ; à retirer de la liste des extensions"
+            % (", ".join(integrees), VERSION_INTEGRATION))
     if any(n in ("toutes", "all") for n in noms):
         return TOUTES
     inconnues = [n for n in noms if n not in EXTENSIONS]
@@ -83,4 +101,9 @@ def texte_liste() -> str:
     for nom, phrase in EXTENSIONS.items():
         L.append("  %-26s %s" % (nom, phrase))
     L.append("  %-26s %s" % ("toutes", "active toutes les extensions"))
+    L.append("")
+    L.append("Intégrées à l'algorithme raffiné depuis la version %s "
+             "(toujours appliquées) :" % VERSION_INTEGRATION)
+    for nom, phrase in INTEGREES.items():
+        L.append("  %-26s %s" % (nom, phrase))
     return "\n".join(L)

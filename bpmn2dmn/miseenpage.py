@@ -23,6 +23,7 @@ import xml.etree.ElementTree as ET
 from typing import Dict, List, Optional, Tuple
 
 from .metamodeles import ACTIVITES, EVENEMENTS, PASSERELLES
+from .parseur import _local
 
 DIMS = {"activite": (120, 80), "passerelle": (50, 50), "evenement": (36, 36),
         "donnee": (36, 50), "annotation": (200, 40)}
@@ -31,10 +32,6 @@ H_BOITE_NOIRE = 80          # participant sans processus détaillé
 
 Rect = Tuple[float, float, float, float]
 Arete = Tuple[str, str, str]                 # (id, source, cible)
-
-
-def _local(tag: str) -> str:
-    return tag.split("}")[-1] if "}" in tag else tag
 
 
 def possede_di(texte_bpmn: str) -> bool:
@@ -289,9 +286,12 @@ def _bloc_di(inv: _Inventaire, collaboration_id: Optional[str],
                  '<dc:Bounds x="%d" y="%d" width="%d" height="%d"/>'
                  '</bpmndi:BPMNShape>' % (partid, partid, x, y, w, h))
     for nid, (x, y, w, h) in pos.items():
-        L.append('      <bpmndi:BPMNShape id="dis_%s" bpmnElement="%s">'
+        # le X d'une passerelle exclusive n'est dessiné que sur demande
+        marqueur = (' isMarkerVisible="true"'
+                    if inv.noeuds.get(nid) == "passerelle" else "")
+        L.append('      <bpmndi:BPMNShape id="dis_%s" bpmnElement="%s"%s>'
                  '<dc:Bounds x="%d" y="%d" width="%d" height="%d"/>'
-                 '</bpmndi:BPMNShape>' % (nid, nid, x, y, w, h))
+                 '</bpmndi:BPMNShape>' % (nid, nid, marqueur, x, y, w, h))
 
     formes = dict(pos)
     formes.update(cadres)

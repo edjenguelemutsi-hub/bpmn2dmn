@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Sérialiseur Mf -> DMN 1.3 + DMNDI, dernière boîte avant le visualiseur.
+Sérialiseur Mf -> DMN 1.3 + DMNDI, dernière étape de la chaîne avant le
+visualiseur.
 
 Le fichier produit s'ouvre directement dans Camunda Modeler 5.x (onglet
 DRD) ou sur demo.bpmn.io/dmn : espaces de noms de la norme OMG DMN 1.3
-(20191111), soit le format des DRD du dossier (fimex-drd.dmn).
+(20191111), soit le format de `corpus/fimex-drd-reference.dmn`.
 
 La mise en page est calculée par couches : chaque décision reçoit la
 couche 1 + max(couche de ses décisions requises), les décisions
@@ -23,9 +24,9 @@ import re
 from typing import Dict, List, Tuple
 from xml.sax.saxutils import escape, quoteattr
 
-from . import __version__
+from . import __version__, disposition
+from .feel import identifiant_feel
 from .metamodeles import (BKM, DECISION, INPUT_DATA, KNOWLEDGE_SOURCE, Mf)
-from .qualification import normaliser
 
 NS_MODEL = "https://www.omg.org/spec/DMN/20191111/MODEL/"
 NS_TRACE = "https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
@@ -82,7 +83,28 @@ def texte_xml(s: str) -> str:
 # ----------------------------------------------------------------------
 def positionner(mf: Mf) -> Tuple[Dict[str, Rect], Dict[Arc, List[Point]]]:
     """Calcule (x, y, largeur, hauteur) pour chaque nœud de V_f, et le
-    tracé (waypoints) de chaque exigence. Retourne (pos, routes)."""
+    tracé (waypoints) de chaque exigence. Retourne (pos, routes).
+
+    La disposition de la version 1.3.0 est gardée telle quelle lorsqu'elle
+    est sans défaut (aucun croisement, aucun tracé superposé ou dérouté,
+    aucun symbole traversé) : les DRD déjà publiés, celui de FIMEX en
+    premier, gardent exactement leur dessin. Sinon, la disposition en
+    couches de `disposition.py` est calculée, et la meilleure des deux est
+    retenue."""
+    pos, routes = _positionner_v130(mf)
+    mesure = disposition.defauts(pos, routes)
+    if disposition.sans_defaut(mesure):
+        return pos, routes
+    dims = {n.id: _dimensions(n.type, n.nom) for n in mf.noeuds.values()}
+    pos2, routes2 = disposition.disposer(mf, dims)
+    if disposition.note(disposition.defauts(pos2, routes2)) <= disposition.note(mesure):
+        return pos2, routes2
+    return pos, routes
+
+
+def _positionner_v130(mf: Mf) -> Tuple[Dict[str, Rect], Dict[Arc, List[Point]]]:
+    """La disposition de la version 1.3.0 : décisions par couches, sources
+    sur la rangée du bas ou en flanc, flèches droites déroutées au besoin."""
     dims: Dict[str, Tuple[float, float]] = {
         n.id: _dimensions(n.type, n.nom) for n in mf.noeuds.values()}
     dec_ids = [n.id for n in mf.decisions]
@@ -193,7 +215,7 @@ def _abscisses_decisions(dec_ids: List[str], requises: Dict[str, List[str]],
 
 
 class _PoseurDeSources:
-    """Placement des sources, convention du DRD de référence (fimex-drd) :
+    """Placement des sources, convention de `corpus/fimex-drd-reference.dmn` :
     BKM à gauche de sa décision, source de connaissance issue d'une
     ressource (P5) à droite, données d'entrée et sources issues
     d'annotations (P6) sur la rangée du bas au barycentre de leurs
@@ -234,10 +256,9 @@ class _PoseurDeSources:
         return self.cote_de
 
     def caser(self, cx_voulu: float, w: float) -> float:
-        """Abscisse libre sur la rangée du bas. On travaille en entiers :
-        avec un barycentre fractionnaire, le test de chevauchement peut
-        rester vrai à un ULP près sans que cx ne bouge, et la boucle ne
-        progresse plus."""
+        """Abscisse libre sur la rangée du bas, en coordonnées entières :
+        avec un barycentre fractionnaire, le test de chevauchement pourrait
+        rester vrai sans que cx ne progresse."""
         cx = round(max(MARGE + w / 2, cx_voulu))
         bouge, garde = True, 0
         while bouge:
@@ -342,7 +363,7 @@ def _obstacles(pos: Dict[str, Rect], p1: Point, p2: Point, u: str, v: str) -> Li
 def _router(mf: Mf, pos: Dict[str, Rect], couche: Dict[str, int],
             cote_de: Dict[str, str], grille: _Grille) -> Dict[Arc, List[Point]]:
     """Chaque exigence est une flèche droite de bord à bord (le style des
-    DRD Camunda du dossier) ; si cette droite traverse un symbole, et
+    DRD de Camunda Modeler) ; si cette droite traverse un symbole, et
     seulement dans ce cas, l'arête est déroutée par un détour orthogonal
     qui contourne l'obstacle."""
     routes: Dict[Arc, List[Point]] = {}
@@ -572,30 +593,12 @@ def _elements_decisions(mf: Mf, noms: Dict[str, str],
     return L
 
 
-def _variable(nom: str) -> str:
-    """Un nom de variable FEEL lisible tiré d'un libellé : « Dossier
-    constitué » -> dossierConstitue."""
-    if re.match(r"^[A-Za-z_][\w.]*$", nom or ""):
-        return nom                                   # déjà un identifiant
-    mots = re.findall(r"[a-z0-9]+", normaliser(nom))
-    if not mots:
-        return "valeur"
-    tete = mots[0].lower()
-    return tete + "".join(m[:1].upper() + m[1:].lower() for m in mots[1:])
-
-
 def _table_de_decision(mf: Mf, did: str, noms: Dict[str, str]) -> List[str]:
-    """Extension « logique » : la table de décision d'une décision, telle
-    que `_TableDecision` l'a construite. Entrées : les exigences
-    d'information de la décision et les variables lues dans les conditions
-    des flux ; sortie : le verdict, dont les valeurs admises sont les
-    branches de la passerelle ; une règle par branche (ou par terme d'une
-    disjonction), ses cellules en tests unaires FEEL quand la condition a
-    été lue, « - » sinon, la condition d'origine restant en description de
-    la règle. Politique UNIQUE, ou FIRST quand un flux par défaut donne une
-    dernière règle sans condition. La table se lit dans Camunda Modeler et
-    dmn-js ; elle est exécutable par un moteur DMN quand chaque règle est
-    lue (champ « executable » du rapport)."""
+    """Extension « logique » : l'élément <decisionTable> d'une décision,
+    écrit depuis la table que `_TableDecision` a construite (entrées,
+    sortie, une règle par branche, politique UNIQUE ou FIRST). Une cellule
+    non lue vaut « - », la condition d'origine restant en description de
+    la règle. Règle détaillée : EXTENSIONS-ALGORITHME.md, section 4."""
     logique = mf.logique[did]
     entrees = logique["entrees"]
     regles = logique["regles"]
@@ -606,15 +609,14 @@ def _table_de_decision(mf: Mf, did: str, noms: Dict[str, str]) -> List[str]:
                  '<text>%s</text></inputExpression></input>'
                  % (did, k, quoteattr(texte_xml(c["libelle"])), did, k, c["type"],
                     escape(texte_xml(c["variable"]))))
-    valeurs = ",".join('"%s"' % texte_xml(r["branche"]).replace('"', "'")
-                       for r in regles)
-    vues = []
-    valeurs = ",".join(v for v in valeurs.split(",") if not (v in vues or vues.append(v)))
+    # valeurs de sortie sans doublon, dans l'ordre des règles
+    valeurs = ",".join(dict.fromkeys(
+        '"%s"' % texte_xml(r["branche"]).replace('"', "'") for r in regles))
     L.append('      <output id="%s_sortie" label=%s name=%s typeRef="string">'
              '<outputValues id="%s_sortie_valeurs"><text>%s</text></outputValues>'
              '</output>'
              % (did, quoteattr(texte_xml(logique["passerelle"])),
-                quoteattr(_variable(mf.noeuds[did].nom)), did, escape(valeurs)))
+                quoteattr(identifiant_feel(mf.noeuds[did].nom)), did, escape(valeurs)))
     for r, regle in enumerate(regles, start=1):
         cellules = "".join(
             '<inputEntry id="%s_regle%d_e%d"><text>%s</text></inputEntry>'

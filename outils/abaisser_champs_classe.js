@@ -1,4 +1,4 @@
-// abaisser_champs_classe.js — rend les bibliothèques de ui/lib lisibles par
+// abaisser_champs_classe.js : rend les bibliothèques de ui/lib lisibles par
 // les navigateurs antérieurs à 2021 (Safari 11.1 à 14.0 notamment).
 //
 // dmn-js est distribué avec des champs de classe (syntaxe ECMAScript 2022 :

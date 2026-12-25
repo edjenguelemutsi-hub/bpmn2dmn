@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_D_livrance_d_un_visa_de_s_jour"
+             name="Délivrance d'un visa de séjour"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.3.1">
+  <decision id="Decision_tache5" name="Vérifier l'authenticité des documents">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee9"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_annot14"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_tache19" name="Statuer sur la délivrance du visa">
+    <extensionElements><bpmn2dmn:trace source="tache19" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee22"/></informationRequirement>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache5"/></informationRequirement>
+  </decision>
+  <inputData id="InputData_donnee7" name="Passeport">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee9" name="Justificatifs de séjour">
+    <extensionElements><bpmn2dmn:trace source="donnee9" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee22" name="Compte rendu d'entretien">
+    <extensionElements><bpmn2dmn:trace source="donnee22" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_annot14" name="Convention consulaire et accords bilatéraux">
+    <extensionElements><bpmn2dmn:trace source="annot14" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_D_livrance_d_un_visa_de_s_jour">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="94" y="220" width="211" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_annot14" dmnElementRef="KnowledgeSource_annot14">
+        <dc:Bounds x="366" y="228" width="186" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="40" y="408" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee9" dmnElementRef="InputData_donnee9">
+        <dc:Bounds x="225" y="400" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache19" dmnElementRef="Decision_tache19">
+        <dc:Bounds x="334" y="40" width="202" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee22" dmnElementRef="InputData_donnee22">
+        <dc:Bounds x="602" y="230" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="151" y="408"/><di:waypoint x="132" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="249" y="400"/><di:waypoint x="268" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="366" y="260"/><di:waypoint x="306" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="626" y="230"/><di:waypoint x="499" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="268" y="220"/><di:waypoint x="370" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Effet des extensions sur le catalogue de patterns : chaque diagramme de
+Effet des extensions sur le catalogue de patrons : chaque diagramme de
 `catalogue-patterns/` est transformé sans extension puis avec toutes les
 extensions (les variables de condition proposées par P7 sont acceptées par
 arbitrage pour que l'effet apparaisse), et le tableau comparatif est écrit
@@ -44,20 +44,22 @@ def principal() -> int:
     sans_semantique = not semantique.disponible()
     if sans_semantique:
         extensions.discard("indice-semantique")
-    L = ["# Effet des extensions sur le catalogue de patterns", "",
-         "Chaque diagramme est transformé avec **toutes** les extensions actives%s ; les "
+    L = ["# Effet des extensions sur le catalogue de patrons", "",
+         "Chaque diagramme est transformé avec **toutes** les extensions actives (cinq "
+         "depuis la version 1.3.0)%s ; les "
          "variables de condition proposées (P7) sont acceptées par un arbitrage pour que "
          "l'effet apparaisse dans le DRD. Colonnes : référence (algorithme sans extension) "
          "puis avec extensions, D / I / KS / BKM / exigences / points soumis à l'expert ; "
          "puis les tables de décision produites (règles écrites en FEEL sur le total, "
          "tables exécutables). Sorties dans ce dossier (`.drd.dmn`, `.rapport.json`). "
-         "Regénération : `python -X utf8 outils/resultats_extensions.py`."
+         "Régénération : `python -X utf8 outils/resultats_extensions.py`."
          % (" (sauf l'indice sémantique, modèle de langue absent)" if sans_semantique else ""),
          "",
-         "| Id | Référence D/I/KS/BKM/E/expert | Avec extensions | Tables (règles FEEL / total, exécutables) | Changement |",
+         "| Id | Référence D/I/KS/BKM/E/expert | Avec extensions "
+         "| Tables (règles FEEL / total, exécutables) | Changement |",
          "|---|---|---|---|---|"]
     totaux = {"tables": 0, "regles": 0, "feel": 0, "exec": 0, "gagnent_decision": 0,
-              "noms": 0, "proposes_semantique": 0}
+              "noms": 0, "noms_base": 0, "proposes_semantique": 0}
     for chemin in sorted(glob.glob(os.path.join(RACINE, "catalogue-patterns", "*.bpmn"))):
         ident = os.path.basename(chemin)[:3]
         mi = parser_bpmn(chemin)
@@ -77,11 +79,11 @@ def principal() -> int:
         for cle, nom in (("decisions", "décisions"), ("inputs", "données d'entrée"),
                          ("sources", "sources"), ("bkm", "BKM")):
             if r1[cle] != r2[cle]:
-                changements.append("%s %d → %d" % (nom, r1[cle], r2[cle]))
+                changements.append("%s de %d à %d" % (nom, r1[cle], r2[cle]))
         if len(ref.arcs) != len(mf.arcs):
-            changements.append("exigences %d → %d" % (len(ref.arcs), len(mf.arcs)))
+            changements.append("exigences de %d à %d" % (len(ref.arcs), len(mf.arcs)))
         if len(ref.a_confirmer) != len(mf.a_confirmer):
-            changements.append("points expert %d → %d" % (len(ref.a_confirmer), len(mf.a_confirmer)))
+            changements.append("points expert de %d à %d" % (len(ref.a_confirmer), len(mf.a_confirmer)))
         tables = list(mf.logique.values())
         regles = sum(len(t["regles"]) for t in tables)
         feel = sum(t["regles_lues"] for t in tables)
@@ -90,8 +92,12 @@ def principal() -> int:
             changements.append("%d table(s), %d/%d règle(s) FEEL%s"
                                % (len(tables), feel, regles,
                                   ", exécutable(s) : %d" % execs if execs else ""))
-        if mf.suggestions_noms:
-            changements.append("%d nom(s) suggéré(s)" % len(mf.suggestions_noms))
+        # un nom suggéré vient de l'algorithme raffiné ; n'est un changement
+        # que celui d'une décision que les extensions font retenir
+        noms_gagnes = len(mf.suggestions_noms) - len(ref.suggestions_noms)
+        if noms_gagnes:
+            changements.append("noms suggérés de %d à %d" % (len(ref.suggestions_noms),
+                                                              len(mf.suggestions_noms)))
         proposes = sum(1 for p in mf.a_confirmer if p.proposition == "décision (indice sémantique)")
         if proposes:
             changements.append("%d candidat(s) proposé(s) par l'indice sémantique" % proposes)
@@ -101,17 +107,20 @@ def principal() -> int:
         totaux["exec"] += execs
         totaux["gagnent_decision"] += 1 if r2["decisions"] > r1["decisions"] else 0
         totaux["noms"] += len(mf.suggestions_noms)
+        totaux["noms_base"] += len(ref.suggestions_noms)
         totaux["proposes_semantique"] += proposes
         L.append("| %s | %s | %s | %s | %s |" % (
             ident, resume(ref), resume(mf),
             ("%d / %d, %d" % (feel, regles, execs)) if tables else "-",
-            "; ".join(changements) or "aucun"))
+            " ; ".join(changements) or "aucun"))
     L += ["",
           "Total : %d tables de décision, %d règles dont %d écrites en FEEL, %d tables "
-          "exécutables ; %d patterns gagnent au moins une décision ; %d noms suggérés ; "
+          "exécutables ; %d patrons gagnent au moins une décision ; %d noms suggérés, "
+          "dont %d par l'algorithme sans extension ; "
           "%d candidats proposés par le seul indice sémantique."
           % (totaux["tables"], totaux["regles"], totaux["feel"], totaux["exec"],
-             totaux["gagnent_decision"], totaux["noms"], totaux["proposes_semantique"]), ""]
+             totaux["gagnent_decision"], totaux["noms"], totaux["noms_base"],
+             totaux["proposes_semantique"]), ""]
     with io.open(os.path.join(DOSSIER, "LISEZ-MOI.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L[-3:]))

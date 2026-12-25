@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Figures du catalogue de patterns : chaque diagramme BPMN et chaque DRD
+Figures du catalogue de patrons : chaque diagramme BPMN et chaque DRD
 produit sont rendus en headless par bpmn-js / dmn-js (les moteurs de
 Camunda Modeler) et capturés en PNG dans `catalogue-patterns/figures/`.
 Le rendu est contrôlé (titre « RENDU-OK », nombre d'avertissements) avant
@@ -19,11 +19,12 @@ import re
 import subprocess
 import sys
 
+from navigateur import EDGE          # outils/navigateur.py
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
 DOSSIER = os.path.join(RACINE, "catalogue-patterns")
 FIGURES = os.path.join(DOSSIER, "figures")
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PAGE_TMP = os.path.join(RACINE, "ui", "capture-tmp.html")
 
 PAGE_BPMN = """<!DOCTYPE html><html><head><meta charset="utf-8"></head>

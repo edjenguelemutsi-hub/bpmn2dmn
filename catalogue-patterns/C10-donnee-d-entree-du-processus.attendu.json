@@ -1,17 +1,25 @@
 {
   "id": "C10",
   "titre": "Donnée d'entrée déclarée au niveau du processus",
-  "pattern": "Non couvert : ioSpecification / dataInput du processus ignorés par le parseur",
+  "pattern": "P2 généralisé : une donnée déclarée par l'ioSpecification du processus donne une donnée d'entrée (IR)",
   "elements_bpmn": "ioSpecification, dataInput, dataInputAssociation, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"
   ],
-  "inputs": [],
+  "inputs": [
+    "Demande d'agrément"
+  ],
   "sources": [],
   "bkms": [],
-  "arcs": [],
+  "arcs": [
+    [
+      "Demande d'agrément",
+      "Vérifier la recevabilité de la demande",
+      "P2"
+    ]
+  ],
   "points_experts": [],
   "ecartes": [],
-  "verdict_attendu": "limite",
-  "enseignement": "La donnée d'entrée déclarée par l'ioSpecification du processus n'est ni un objet ni un magasin : l'association qui la lit vise un identifiant inconnu (anomalie signalée) et la décision reste sans exigence."
+  "verdict_attendu": "conforme",
+  "enseignement": "La donnée d'entrée déclarée par l'ioSpecification du processus n'est ni un objet ni un magasin ; depuis la version 1.3.0, l'algorithme raffiné la traite comme un objet de données : P2 s'applique et la décision reçoit son exigence d'information. Limite jusqu'à la version 1.2.1 (extension « donnees-processus »)."
 }

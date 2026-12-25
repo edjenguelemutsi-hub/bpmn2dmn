@@ -1,7 +1,7 @@
 {
   "id": "C07",
   "titre": "Décision sans donnée lue",
-  "pattern": "Décision isolée : aucune lecture, seule une écriture → aucune exigence",
+  "pattern": "Décision isolée : aucune lecture, seule une écriture, donc aucune exigence",
   "elements_bpmn": "businessRuleTask, dataOutputAssociation",
   "decisions": [
     "Évaluer la demande d'agrément"

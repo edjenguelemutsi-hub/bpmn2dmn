@@ -16,13 +16,13 @@
       "id": "Decision_Tache_3",
       "nom": "Évaluer la garantie financière",
       "origine": "Tache_3",
-      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Assess the risk level of the transaction » (décision, similarité 0.68)"
+      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Kreditwürdigkeit prüfen » (décision, similarité 0.71)"
     },
     {
       "id": "Decision_Tache_9",
       "nom": "Statuer sur la demande",
       "origine": "Tache_9",
-      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.61 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.88)"
+      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.63 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.87)"
     }
   ],
   "inputs": [
@@ -73,12 +73,9 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

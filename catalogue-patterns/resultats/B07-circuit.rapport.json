@@ -17,6 +17,7 @@
     "circuit"
   ],
   "ecartes": [],
+  "noms_suggeres": [],
   "acyclique": true,
   "invariants_violes": [],
   "anomalies_source": [],
@@ -35,8 +36,8 @@
   "points": [
     {
       "categorie": "circuit",
-      "objet": "Évaluer la demande ⇄ Contrôler les observations",
-      "motif": "ces deux décisions semblent dépendre l'une de l'autre (chacune produit une donnée que l'autre lit) ; un modèle de décision ne peut pas contenir de boucle — le lien « Évaluer la demande → Contrôler les observations » a été écarté : lequel des deux sens est le bon ?",
+      "objet": "Évaluer la demande et Contrôler les observations",
+      "motif": "ces deux décisions semblent dépendre l'une de l'autre (chacune produit une donnée que l'autre lit) ; un modèle de décision ne peut pas contenir de boucle. Le lien « Évaluer la demande → Contrôler les observations » a été écarté : lequel des deux sens est le bon ?",
       "proposition": ""
     }
   ],

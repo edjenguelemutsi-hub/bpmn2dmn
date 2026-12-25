@@ -1,7 +1,7 @@
 {
   "id": "A08",
   "titre": "Événement-frontière non interruptif",
-  "pattern": "Π5 / P3 : frontière à message non interruptive → donnée d'entrée optionnelle (IR)",
+  "pattern": "Π5 / P3 : une frontière à message non interruptive donne une donnée d'entrée optionnelle (IR)",
   "elements_bpmn": "boundaryEvent cancelActivity=false + messageEventDefinition, userTask",
   "decisions": [
     "Statuer sur la demande d'agrément"

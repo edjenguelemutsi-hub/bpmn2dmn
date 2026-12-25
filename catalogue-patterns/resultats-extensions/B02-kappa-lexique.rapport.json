@@ -16,7 +16,7 @@
       "id": "Decision_Tache_2",
       "nom": "Évaluer le niveau de risque de l'opérateur",
       "origine": "Tache_2",
-      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.94 (seuil 0.50), proche de « Assess the risk level of the transaction » (décision, similarité 0.72)"
+      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.95 (seuil 0.50), proche de « Évaluer le risque du client » (décision, similarité 0.81)"
     }
   ],
   "inputs": [
@@ -52,12 +52,9 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

@@ -1,5 +1,16 @@
 # Échantillon : décisions retenues grâce à l'indice sémantique sur les modèles allemands
 
+**Avertissement (version 1.3.0, 16 novembre 2026).** Cet échantillon a été
+tiré avec la version 1.2.0, avant la restriction de l'indice de position aux
+passerelles de branchement (au moins deux flux sortants), parmi les décisions
+retenues alors (4 150 avec l'indice sémantique contre 51 sans, sur les modèles
+allemands). Il n'a pas été tiré à nouveau sur la population de la version
+1.3.0 (2 477 contre 32). Le tirage a aussi été fait avec une version
+antérieure de l'indice sémantique : l'indice de la version 1.3.0 juge encore
+décisionnels 52 des 60 libellés ci-dessous (45 des 50 jugés justes par
+l'auteur, 7 des 10 autres). Certaines des décisions ci-dessous ne sont donc
+plus retenues, et le jugement porte sur le tirage d'origine.
+
 Tirage au sort (graine 20261109) de 60 décisions retenues par la variante
 « definition-etendue + indice-semantique » et **non retenues** par la variante
 « definition-etendue » seule, sur les diagrammes des participants des cours
@@ -73,11 +84,12 @@ mesure.
 | Scoring Level 1 durchführen | Scoring verzögert sich | D |
 | Feststellen ob Scoring Level 1 vorhanden | Level 1 vorhanden? | D |
 
-Bilan : 50 décisions sur 60 (83 %), 10 non-décisions, toutes de deux
-familles : « Versicherung abschließen » (souscrire une assurance, qui suit la
+Bilan : 50 décisions sur 60 (83 %), 10 non-décisions, de deux familles :
+« Versicherung abschließen » (souscrire une assurance, qui suit la
 décision « assurance nécessaire ? » et précède une passerelle de jonction) et
-les libellés nominaux de demande ou d'expédition (« Anfrage », « Warenversand »).
-Le lexique Λ, qui ne contient aucun verbe allemand, ne retient aucune de ces
+les libellés de demande ou d'expédition, nominaux ou verbaux (« Anfrage »,
+« Warenversand », « Anfrage verarbeiten », « Scoringanfrage stellen »).
+Le lexique L, qui ne contient aucun verbe allemand, ne retient aucune de ces
 60 activités ; la position seule ne suffit pas non plus pour une tâche
 générique (il faut deux indices). L'indice sémantique apporte donc sur cette
 collection ce que la liste fermée ne peut pas donner, au prix d'environ une

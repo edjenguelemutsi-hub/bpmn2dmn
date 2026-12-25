@@ -16,13 +16,13 @@
       "id": "Decision_Tache_3",
       "nom": "Évaluer la demande",
       "origine": "Tache_3",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.89 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.86)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.88 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.86)"
     },
     {
       "id": "Decision_Tache_10",
       "nom": "Contrôler les observations",
       "origine": "Tache_10",
-      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.75 (seuil 0.50), proche de « Générer l'attestation » (non décision, similarité 0.63)"
+      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.71 (seuil 0.50), proche de « Dringlichkeit beurteilen » (décision, similarité 0.69)"
     }
   ],
   "inputs": [],
@@ -42,8 +42,8 @@
     {
       "cle": "circuit:Tache_3>Tache_10",
       "categorie": "circuit",
-      "objet": "Évaluer la demande ⇄ Contrôler les observations",
-      "motif": "ces deux décisions semblent dépendre l'une de l'autre (chacune produit une donnée que l'autre lit) ; un modèle de décision ne peut pas contenir de boucle — le lien « Évaluer la demande → Contrôler les observations » a été écarté : lequel des deux sens est le bon ?",
+      "objet": "Évaluer la demande et Contrôler les observations",
+      "motif": "ces deux décisions semblent dépendre l'une de l'autre (chacune produit une donnée que l'autre lit) ; un modèle de décision ne peut pas contenir de boucle. Le lien « Évaluer la demande → Contrôler les observations » a été écarté : lequel des deux sens est le bon ?",
       "proposition": ""
     }
   ],
@@ -51,14 +51,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_3": {
       "passerelle": "Avis favorable ?",

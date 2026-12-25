@@ -1,7 +1,7 @@
 {
   "id": "A09",
   "titre": "Rôle du couloir qui exécute la décision",
-  "pattern": "Π6 / P5 (ω) : ressource humaine → source de connaissance proposée (AR), non tranchée",
+  "pattern": "Π6 / P5 (ω) : une ressource humaine donne une source de connaissance proposée (AR), non tranchée",
   "elements_bpmn": "laneSet / lane, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-Générateur du catalogue de patterns BPMN de la transformation vers DMN.
+Générateur du catalogue de patrons BPMN de la transformation vers DMN.
 
-Chaque pattern reconnu (ou non) par l'algorithme de transformation est
+Chaque patron reconnu (ou non) par l'algorithme de transformation est
 illustré par un diagramme BPMN 2.0 minimal, à mise en page calculée aux
 conventions de Camunda Modeler : pool horizontal, couloirs nommés, flux de
 gauche à droite, données au-dessus des tâches qui les lisent, annotations
 dans la bande basse, branches de rejet vers le bas. Trois familles :
 
-  A  patterns de référence (article pivot, correspondance P1 à P6) ;
+  A  patrons de l'approche de référence (correspondance P1 à P6) ;
   B  raffinements et gardes de l'algorithme ;
   C  limites : cas hors définition ou non couverts.
 
@@ -574,18 +574,22 @@ class Constructeur:
 # le catalogue
 # ----------------------------------------------------------------------
 def _attendu(decisions=(), inputs=(), sources=(), bkms=(), arcs=(),
-             points=(), ecartes=(), verdict="conforme", enseignement=""):
-    return {"decisions": list(decisions), "inputs": list(inputs),
-            "sources": list(sources), "bkms": list(bkms),
-            "arcs": [list(a) for a in arcs],
-            "points_experts": sorted(points), "ecartes": sorted(ecartes),
-            "verdict_attendu": verdict, "enseignement": enseignement}
+             points=(), ecartes=(), verdict="conforme", enseignement="",
+             noms_suggeres=()):
+    attendu = {"decisions": list(decisions), "inputs": list(inputs),
+               "sources": list(sources), "bkms": list(bkms),
+               "arcs": [list(a) for a in arcs],
+               "points_experts": sorted(points), "ecartes": sorted(ecartes)}
+    if noms_suggeres:       # décision retenue par la seule position
+        attendu["noms_suggeres"] = sorted(noms_suggeres)
+    attendu.update(verdict_attendu=verdict, enseignement=enseignement)
+    return attendu
 
 
 def _chaine_simple(nom_decision, lit=None, lit_magasin=None, annotation=None,
                    type_="userTask", ecrit=None, decision=True):
     """Départ, tâche neutre, activité de décision devant une passerelle
-    exclusive, deux fins : le squelette commun des patterns simples."""
+    exclusive, deux fins : le squelette commun des patrons simples."""
     tache = dict(cle="d", e="tache", nom=nom_decision, col=2, type=type_,
                  decision=decision)
     if lit:
@@ -627,7 +631,7 @@ def _ajouter(fichier, titre, pattern, elements_bpmn, attendu, lanes=None,
 
 # ---------------------------------------------------------------- famille A
 _ajouter("A01-objet-de-donnees", "Objet de données lu par la décision",
-         "Π1 / P2 : objet de données → donnée d'entrée (IR)",
+         "Π1 / P2 : un objet de données donne une donnée d'entrée (IR)",
          "dataObjectReference, dataInputAssociation, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
                   inputs=["Demande d'agrément"],
@@ -638,7 +642,7 @@ _ajouter("A01-objet-de-donnees", "Objet de données lu par la décision",
                                   lit=["Demande d'agrément"]))
 
 _ajouter("A02-magasin-de-donnees", "Magasin de données lu par la décision",
-         "Π3 / P2 : magasin de données → donnée d'entrée (IR)",
+         "Π3 / P2 : un magasin de données donne une donnée d'entrée (IR)",
          "dataStoreReference, dataInputAssociation, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier l'inscription de l'opérateur"],
                   inputs=["Fichier des importateurs"],
@@ -649,7 +653,7 @@ _ajouter("A02-magasin-de-donnees", "Magasin de données lu par la décision",
                                   lit_magasin=["Fichier des importateurs"]))
 
 _ajouter("A03-annotation-valeur", "Annotation portant une valeur",
-         "Π2 / P6 (γ) : annotation-valeur → donnée d'entrée attendue, non tranchée",
+         "Π2 / P6 (γ) : une annotation-valeur donne une donnée d'entrée attendue, non tranchée",
          "textAnnotation, association, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
                   points=["annotation"], verdict="point-expert",
@@ -660,7 +664,7 @@ _ajouter("A03-annotation-valeur", "Annotation portant une valeur",
                                   annotation="Capital social déclaré par le demandeur"))
 
 _ajouter("A04-annotation-autorite", "Annotation d'autorité",
-         "Π2 / P6 (γ = KS) : annotation réglementaire → source de connaissance (AR)",
+         "Π2 / P6 (γ = KS) : une annotation réglementaire donne une source de connaissance (AR)",
          "textAnnotation, association, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
                   sources=["Réglementation FIMEX en vigueur"],
@@ -674,7 +678,7 @@ _ajouter("A04-annotation-autorite", "Annotation d'autorité",
                                   annotation="Réglementation FIMEX en vigueur"))
 
 _ajouter("A05-annotation-regle", "Annotation énonçant une règle",
-         "P6 étendu (γ = BKM) : annotation-règle → modèle de connaissance métier (KR)",
+         "P6 étendu (γ = BKM) : une annotation-règle donne un modèle de connaissance métier (KR)",
          "textAnnotation, association, userTask, exclusiveGateway",
          _attendu(decisions=["Coter le dossier de l'opérateur"],
                   bkms=["Règle : Barème de cotation par catégorie d'opérateur"],
@@ -688,7 +692,7 @@ _ajouter("A05-annotation-regle", "Annotation énonçant une règle",
                                   annotation="Barème de cotation par catégorie d'opérateur"))
 
 _ajouter("A06-evenement-depart-message", "Événement de départ à message",
-         "Π4 / P3 : événement de départ porteur → donnée d'entrée (IR)",
+         "Π4 / P3 : un événement de départ porteur donne une donnée d'entrée (IR)",
          "startEvent + messageEventDefinition, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
                   inputs=["Demande d'agrément reçue"],
@@ -706,7 +710,7 @@ _ajouter("A06-evenement-depart-message", "Événement de départ à message",
                dict(s="g", t="f1", nom="oui"), dict(s="g", t="f2", nom="non")])
 
 _ajouter("A07-evenement-intermediaire-message", "Événement intermédiaire de réception",
-         "Π4 / P3 : événement intermédiaire porteur précédant la décision → donnée d'entrée (IR)",
+         "Π4 / P3 : un événement intermédiaire porteur précédant la décision donne une donnée d'entrée (IR)",
          "intermediateCatchEvent + messageEventDefinition, userTask, exclusiveGateway",
          _attendu(decisions=["Statuer sur la demande d'agrément"],
                   inputs=["Pièces complémentaires reçues"],
@@ -727,7 +731,7 @@ _ajouter("A07-evenement-intermediaire-message", "Événement intermédiaire de r
                dict(s="g", t="f2", nom="non")])
 
 _ajouter("A08-evenement-frontiere-non-interruptif", "Événement-frontière non interruptif",
-         "Π5 / P3 : frontière à message non interruptive → donnée d'entrée optionnelle (IR)",
+         "Π5 / P3 : une frontière à message non interruptive donne une donnée d'entrée optionnelle (IR)",
          "boundaryEvent cancelActivity=false + messageEventDefinition, userTask",
          _attendu(decisions=["Statuer sur la demande d'agrément"],
                   inputs=["Observation de l'opérateur (optionnel)"],
@@ -756,7 +760,7 @@ MODELES[-1]["attendu"]["enseignement"] += (" Le couloir « Chef de service » so
                                            "outre la question ω (point ressource).")
 
 _ajouter("A09-role-du-couloir", "Rôle du couloir qui exécute la décision",
-         "Π6 / P5 (ω) : ressource humaine → source de connaissance proposée (AR), non tranchée",
+         "Π6 / P5 (ω) : une ressource humaine donne une source de connaissance proposée (AR), non tranchée",
          "laneSet / lane, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
                   inputs=["Demande d'agrément"],
@@ -770,7 +774,7 @@ _ajouter("A09-role-du-couloir", "Rôle du couloir qui exécute la décision",
                                   lit=["Demande d'agrément"]))
 
 _ajouter("A10-dependance-entre-decisions", "Dépendance entre deux décisions",
-         "P4 raffiné + P2 raffiné : d1 produit une donnée lue par d2 → IR décision → décision",
+         "P4 raffiné + P2 raffiné : d1 produit une donnée lue par d2, ce qui donne l'exigence d'information d1 → d2",
          "deux userTask décisionnelles, dataOutputAssociation, dataInputAssociation",
          _attendu(decisions=["Vérifier la complétude du dossier", "Statuer sur l'agrément"],
                   inputs=["Demande d'agrément"],
@@ -796,7 +800,7 @@ _ajouter("A10-dependance-entre-decisions", "Dépendance entre deux décisions",
                dict(s="g2", t="f3", nom="non")])
 
 _ajouter("A11-composition", "Composition des patterns",
-         "P1–P6 composés : DRD à deux décisions (P2, P3, P4, P5, P6)",
+         "P1 à P6 composés : DRD à deux décisions (P2, P3, P4, P5, P6)",
          "startEvent à message, deux couloirs, objets de données, annotation, passerelles",
          _attendu(decisions=["Vérifier la complétude du dossier", "Statuer sur l'agrément"],
                   inputs=["Demande d'agrément reçue", "Demande d'agrément"],
@@ -806,7 +810,7 @@ _ajouter("A11-composition", "Composition des patterns",
                         ("Vérifier la complétude du dossier", "Statuer sur l'agrément", "P4"),
                         ("Réglementation FIMEX en vigueur", "Statuer sur l'agrément", "P6")],
                   points=["annotation", "ressource", "ressource"],
-                  enseignement="Les fragments produits par chaque pattern se composent en un "
+                  enseignement="Les fragments produits par chaque patron se composent en un "
                   "DRD unique et acyclique ; les deux rôles et l'annotation restent des "
                   "points d'arbitrage."),
          lanes=["Agent instructeur", "Chef de service"],
@@ -833,8 +837,11 @@ _ajouter("B01-kappa-position", "Corroboration par la position",
          "userTask, exclusiveGateway, dataObjectReference",
          _attendu(decisions=["Instruire la demande"], inputs=["Demande d'agrément"],
                   arcs=[("Demande d'agrément", "Instruire la demande", "P2")],
+                  noms_suggeres=["Décider si demande recevable"],
                   enseignement="« Instruire » n'est pas un verbe de décision, mais la "
-                  "passerelle de choix qui suit corrobore la candidate : indice de position."),
+                  "passerelle de choix qui suit corrobore la candidate : indice de position. "
+                  "Le libellé ne disant pas ce qui est décidé, un nom est suggéré d'après "
+                  "la question de la passerelle."),
          squelette=_chaine_simple("Instruire la demande", lit=["Demande d'agrément"]))
 
 _ajouter("B02-kappa-lexique", "Corroboration par le lexique",
@@ -858,7 +865,7 @@ _ajouter("B02-kappa-lexique", "Corroboration par le lexique",
          flux=[dict(s="s", t="d"), dict(s="d", t="t2"), dict(s="t2", t="f")])
 
 _ajouter("B03-candidat-non-corrobore", "Candidat non corroboré",
-         "κ faux : tâche utilisateur neutre, sans passerelle → soumise à l'expert",
+         "κ faux : tâche utilisateur neutre, sans passerelle, soumise à l'expert",
          "userTask, dataObjectReference",
          _attendu(points=["candidat"], verdict="point-expert",
                   enseignement="Le type d'activité est nécessaire mais non suffisant : "
@@ -877,6 +884,7 @@ _ajouter("B04-passerelle-inclusive", "Passerelle inclusive comme indice de posit
          "userTask, inclusiveGateway",
          _attendu(decisions=["Instruire la demande"], inputs=["Demande d'agrément"],
                   arcs=[("Demande d'agrément", "Instruire la demande", "P2")],
+                  noms_suggeres=["Décider : Contrôles requis"],
                   enseignement="Une passerelle inclusive applique aussi un verdict : "
                   "elle corrobore la tâche qui la précède, comme l'exclusive."),
          lane_h=320,
@@ -893,7 +901,7 @@ _ajouter("B04-passerelle-inclusive", "Passerelle inclusive comme indice de posit
                dict(s="c1", t="f1"), dict(s="c2", t="f1")])
 
 _ajouter("B05-ordonner-nest-pas-alimenter", "Ordonner n'est pas alimenter",
-         "P4 raffiné : deux décisions en séquence sans donnée partagée → aucun arc",
+         "P4 raffiné : deux décisions en séquence sans donnée partagée, donc aucun arc",
          "deux userTask décisionnelles, passerelles, données distinctes",
          _attendu(decisions=["Vérifier la recevabilité de la demande",
                              "Évaluer le risque de l'opérateur"],
@@ -920,7 +928,7 @@ _ajouter("B05-ordonner-nest-pas-alimenter", "Ordonner n'est pas alimenter",
                dict(s="g2", t="f3", nom="non")])
 
 _ajouter("B06-branches-paralleles", "Branches parallèles",
-         "P2 raffiné : donnée produite sur une branche, lue sur l'autre → donnée d'entrée, pas d'arc P4",
+         "P2 raffiné : une donnée produite sur une branche et lue sur l'autre donne une donnée d'entrée, pas d'arc P4",
          "parallelGateway, deux couloirs, dataOutputAssociation, dataInputAssociation",
          _attendu(decisions=["Évaluer la garantie financière", "Statuer sur la demande"],
                   inputs=["Garantie proposée", "Avis financier"],
@@ -1000,6 +1008,7 @@ _ajouter("B09-sous-processus-replie", "Sous-processus replié",
          "subProcess (replié), dataObjectReference, exclusiveGateway",
          _attendu(decisions=["Instruire le dossier d'agrément"], inputs=["Demande d'agrément"],
                   arcs=[("Demande d'agrément", "Instruire le dossier d'agrément", "P2")],
+                  noms_suggeres=["Décider si demande recevable"],
                   enseignement="Le sous-processus replié est traité comme une activité "
                   "candidate ; la passerelle qui le suit le corrobore."),
          squelette=_chaine_simple("Instruire le dossier d'agrément", lit=["Demande d'agrément"],
@@ -1172,9 +1181,10 @@ _ajouter("C06-frontiere-minuterie", "Frontière de minuterie",
                   inputs=["Demande d'agrément"],
                   arcs=[("Demande d'agrément", "Vérifier la recevabilité de la demande", "P2")],
                   points=["ressource"],
-                  enseignement="Seuls les événements à message ou à signal portent une "
-                  "charge utile ; le délai d'instruction n'est pas une donnée d'entrée, "
-                  "même s'il conditionne le résultat."),
+                  enseignement="Les événements à message, à signal ou à condition portent "
+                  "une charge utile ; une minuterie n'en porte pas : le délai "
+                  "d'instruction n'est pas une donnée d'entrée, même s'il conditionne "
+                  "le résultat."),
          lanes=["Chef de service", "Secrétariat"],
          elements=[
              dict(cle="s", e="depart", nom="Demande déposée", col=0),
@@ -1191,7 +1201,7 @@ _ajouter("C06-frontiere-minuterie", "Frontière de minuterie",
                dict(s="b", t="h", mode="descente"), dict(s="h", t="f3")])
 
 _ajouter("C07-decision-sans-lecture", "Décision sans donnée lue",
-         "Décision isolée : aucune lecture, seule une écriture → aucune exigence",
+         "Décision isolée : aucune lecture, seule une écriture, donc aucune exigence",
          "businessRuleTask, dataOutputAssociation",
          _attendu(decisions=["Évaluer la demande d'agrément"],
                   enseignement="Le DRD contient une décision sans aucune exigence : le modèle "
@@ -1206,13 +1216,13 @@ _ajouter("C07-decision-sans-lecture", "Décision sans donnée lue",
          flux=[dict(s="s", t="d"), dict(s="d", t="t"), dict(s="t", t="f")])
 
 _ajouter("C08-annotation-ambigue", "Annotation ambiguë",
-         "γ indéterminé : une annotation sans indice n'est pas qualifiée",
+         "Π2 / P6 (γ) : une annotation sans indice n'est pas qualifiée, non tranchée",
          "textAnnotation, association, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
-                  points=["annotation"], verdict="limite",
+                  points=["annotation"], verdict="point-expert",
                   enseignement="Le lexique de γ ne reconnaît ni autorité ni règle : la "
                   "question « donnée ou source de connaissance ? » est posée à l'expert, "
-                  "limite assumée des heuristiques lexicales."),
+                  "comme pour A03, et aucun nœud n'est créé avant arbitrage."),
          squelette=_chaine_simple("Vérifier la recevabilité de la demande",
                                   annotation="Tenir compte du contexte particulier du demandeur"))
 
@@ -1232,14 +1242,18 @@ _ajouter("C09-verbe-hors-lexique", "Verbe absent du lexique de décision",
          flux=[dict(s="s", t="d"), dict(s="d", t="t"), dict(s="t", t="f")])
 
 _ajouter("C10-donnee-d-entree-du-processus", "Donnée d'entrée déclarée au niveau du processus",
-         "Non couvert : ioSpecification / dataInput du processus ignorés par le parseur",
+         "P2 généralisé : une donnée déclarée par l'ioSpecification du processus donne "
+         "une donnée d'entrée (IR)",
          "ioSpecification, dataInput, dataInputAssociation, userTask, exclusiveGateway",
          _attendu(decisions=["Vérifier la recevabilité de la demande"],
-                  verdict="limite",
+                  inputs=["Demande d'agrément"],
+                  arcs=[("Demande d'agrément", "Vérifier la recevabilité de la demande",
+                         "P2")],
                   enseignement="La donnée d'entrée déclarée par l'ioSpecification du "
-                  "processus n'est ni un objet ni un magasin : l'association qui la lit "
-                  "vise un identifiant inconnu (anomalie signalée) et la décision reste "
-                  "sans exigence."),
+                  "processus n'est ni un objet ni un magasin ; depuis la version 1.3.0, "
+                  "l'algorithme raffiné la traite comme un objet de données : P2 "
+                  "s'applique et la décision reçoit son exigence d'information. Limite "
+                  "jusqu'à la version 1.2.1 (extension « donnees-processus »)."),
          entrees_processus=[dict(cle="io", nom="Demande d'agrément", col=2)],
          elements=[
              dict(cle="s", e="depart", nom="Demande déposée", col=0),
@@ -1254,7 +1268,7 @@ _ajouter("C10-donnee-d-entree-du-processus", "Donnée d'entrée déclarée au ni
 
 
 def construire_tous() -> List[Tuple[Dict, str, List[str]]]:
-    """(méta, xml, décisions attendues) pour chaque pattern, en mémoire."""
+    """(méta, xml, décisions attendues) pour chaque patron, en mémoire."""
     return [(m,) + Constructeur(m).construire() for m in MODELES]
 
 
@@ -1264,7 +1278,7 @@ def principal() -> int:
         base = os.path.join(DOSSIER, meta["fichier"])
         io.open(base + ".bpmn", "w", encoding="utf-8", newline="\n").write(xml)
         with io.open(base + ".gold", "w", encoding="utf-8", newline="\n") as f:
-            f.write("# décisions attendues — %s\n" % meta["titre"])
+            f.write("# décisions attendues : %s\n" % meta["titre"])
             for d in gold:
                 f.write(d + "\n")
         attendu = dict(meta["attendu"])
@@ -1275,7 +1289,7 @@ def principal() -> int:
             json.dump(attendu, f, ensure_ascii=False, indent=2)
             f.write("\n")
         print("écrit : %s.bpmn (%d décision(s) attendue(s))" % (meta["fichier"], len(gold)))
-    print("\n%d patterns dans %s" % (len(MODELES), DOSSIER))
+    print("\n%d patrons dans %s" % (len(MODELES), DOSSIER))
     return 0
 
 

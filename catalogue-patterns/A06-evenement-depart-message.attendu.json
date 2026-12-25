@@ -1,7 +1,7 @@
 {
   "id": "A06",
   "titre": "Événement de départ à message",
-  "pattern": "Π4 / P3 : événement de départ porteur → donnée d'entrée (IR)",
+  "pattern": "Π4 / P3 : un événement de départ porteur donne une donnée d'entrée (IR)",
   "elements_bpmn": "startEvent + messageEventDefinition, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"

@@ -4,7 +4,7 @@ Fonctions de qualification kappa (corroboration), omega (ressources) et
 gamma (annotations), telles que le cadre formel les définit, et arbitrages de l'expert.
 
 Les règles ouvertes (P5, P6) et les candidats non corroborés ne sont pas
-tranchés par le programme seul (objectif OS4) : il propose, motive et
+tranchés par le programme seul (objectif 4 du mémoire) : il propose, motive et
 trace, l'expert du domaine arbitre. Les arbitrages sont lus dans un
 fichier JSON et réappliqués de façon déterministe :
 
@@ -15,9 +15,8 @@ fichier JSON et réappliqués de façon déterministe :
       "renommages":  {"<id activité>": "Nom de la décision"}
     }
 
-Le lexique de décision Λ reprend celui de mon premier prototype et
-l'étend (français et anglais) ; c'est un paramètre, un lexique métier peut
-lui être substitué sans toucher à l'algorithme.
+Le lexique de décision Λ (verbes français et anglais) est un paramètre :
+un lexique métier peut lui être substitué sans toucher à l'algorithme.
 """
 from __future__ import annotations
 
@@ -31,15 +30,14 @@ from .metamodeles import Mi, NoeudFlux
 
 # Λ : lexique des verbes de décision (indice lexical de kappa)
 LAMBDA_VERBES = (
-    # français (premier prototype) + extensions courantes
+    # français
     "evaluer", "verifier", "decider", "statuer", "affecter", "coter",
     "apprecier", "examiner", "arbitrer", "juger", "selectionner", "choisir",
     "classer", "qualifier", "approuver", "autoriser", "accorder",
     "refuser", "rejeter", "estimer", "diagnostiquer", "prioriser",
     "determiner", "trancher", "controler",
-    # anglais (idem) ; « valider »/« validate » sont volontairement exclus :
-    # valider pour signature, valider un formulaire... ne décident rien
-    # (contre-exemple FIMEX T8, référence experte)
+    # anglais ; « valider » / « validate » sont exclus : valider un
+    # formulaire ou valider pour signature ne décide rien (tâche T8 de FIMEX)
     "evaluate", "verify", "decide", "assess", "make", "plan", "determine",
     "check", "approve", "authorize", "authorise", "select", "choose",
     "classify", "grade", "review", "judge", "rank", "screen",
@@ -84,7 +82,7 @@ IND_NON_DECISIONNEL = ("qr code", "cachet", "mise en forme", "meme medecin",
 
 
 def normaliser(s: str) -> str:
-    """Minuscules, sans accents ni ponctuation parasite (comparaisons)."""
+    """Minuscules, sans accents ni espaces de bord (comparaisons)."""
     s = (s or "").strip().lower()
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c))
@@ -168,18 +166,21 @@ VIDE = Arbitrages()
 
 # kappa : prédicat de corroboration
 def indice_position(mi: Mi, aid: str) -> bool:
-    """∃ g ∈ G : (a,g) ∈ E_s et g exclusive (ou inclusive : même sémantique
-    de verdict appliqué — choix du prototype, conservé)."""
+    """∃ g ∈ G : (a,g) ∈ E_s, g exclusive ou inclusive, et g de branchement
+    (au moins deux flux sortants). Une passerelle qui ne fait que réunir
+    des branches n'applique aucun verdict : elle ne désigne pas l'activité
+    qui la précède."""
     for t in mi.successeurs(aid):
         n = mi.noeuds.get(t)
-        if n is not None and n.type in ("exclusiveGateway", "inclusiveGateway"):
+        if n is not None and n.type in ("exclusiveGateway", "inclusiveGateway") \
+                and len(mi.successeurs(t)) >= 2:
             return True
     return False
 
 
 def indice_lexical(activite: NoeudFlux) -> bool:
     """verbe(a) ∈ Λ : le libellé commence par un verbe de décision, ou en
-    contient un (tolérance du prototype, conservée pour le rappel)."""
+    contient un."""
     n = normaliser(activite.nom)
     if not n:
         return False

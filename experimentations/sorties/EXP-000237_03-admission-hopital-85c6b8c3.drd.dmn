@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_Admission_d_un_patient_aux_urgences"
+             name="Admission d'un patient aux urgences"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.3.1">
+  <decision id="Decision_tache5" name="Coter la gravité du patient">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+    <knowledgeRequirement id="kr1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredKnowledge href="#BKM_annot12"/></knowledgeRequirement>
+  </decision>
+  <decision id="Decision_tache14" name="Examiner le patient">
+    <extensionElements><bpmn2dmn:trace source="tache14" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee17"/></informationRequirement>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_bord24"/></informationRequirement>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache5"/></informationRequirement>
+  </decision>
+  <businessKnowledgeModel id="BKM_annot12" name="Règle : Score de gravité calculé selon l'échelle de tri">
+    <extensionElements><bpmn2dmn:trace source="annot12" pattern="P6"/></extensionElements>
+  </businessKnowledgeModel>
+  <inputData id="InputData_donnee7" name="Fiche de constantes">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee17" name="Dossier médical">
+    <extensionElements><bpmn2dmn:trace source="donnee17" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_bord24" name="Lit disponible (optionnel)">
+    <extensionElements><bpmn2dmn:trace source="bord24" pattern="P3"/></extensionElements>
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_Admission_d_un_patient_aux_urgences">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="324" y="220" width="187" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_BKM_annot12" dmnElementRef="BKM_annot12">
+        <dc:Bounds x="40" y="230" width="224" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="350" y="400" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache14" dmnElementRef="Decision_tache14">
+        <dc:Bounds x="531" y="40" width="180" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee17" dmnElementRef="InputData_donnee17">
+        <dc:Bounds x="561" y="238" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_bord24" dmnElementRef="InputData_bord24">
+        <dc:Bounds x="746" y="230" width="140" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="418" y="400"/><di:waypoint x="418" y="300"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_kr1" dmnElementRef="kr1">
+        <di:waypoint x="264" y="260"/><di:waypoint x="324" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="621" y="238"/><di:waypoint x="628" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="771" y="230"/><di:waypoint x="678" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="477" y="220"/><di:waypoint x="563" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -16,7 +16,7 @@
       "id": "Decision_Tache_4",
       "nom": "Évaluer le dossier de l'opérateur",
       "origine": "Tache_4",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.83 (seuil 0.50), proche de « Verificar la elegibilidad del solicitante » (décision, similarité 0.56) ; appel d'activité hors de la définition de référence, retenue par l'extension « definition-etendue »"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.72 (seuil 0.50), proche de « Vérifier si le client est solvable » (décision, similarité 0.63) ; appel d'activité hors de la définition de référence, retenue par l'extension « definition-etendue »"
     }
   ],
   "inputs": [],
@@ -32,14 +32,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_4": {
       "passerelle": "Demande recevable ?",

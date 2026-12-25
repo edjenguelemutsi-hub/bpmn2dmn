@@ -9,9 +9,10 @@ import re
 import subprocess
 import sys
 
+from navigateur import EDGE          # outils/navigateur.py
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 echecs = 0
 for chemin in sorted(glob.glob(os.path.join(RACINE, "jeux-test-camunda",
@@ -37,4 +38,6 @@ for chemin in sorted(glob.glob(os.path.join(RACINE, "jeux-test-camunda",
     print("%-38s %s" % (os.path.basename(chemin), verdict))
     if "RENDU-OK" not in verdict:
         echecs += 1
+if os.path.exists(ptmp):
+    os.remove(ptmp)
 sys.exit(1 if echecs else 0)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Parseur BPMN 2.0 -> Mi (le modèle de processus réduit), première boîte du schéma de
-construction.
+Parseur BPMN 2.0 -> Mi (le modèle de processus réduit), première étape de
+la chaîne de construction.
 
 Le parseur accepte les fichiers des principaux outils (Camunda Modeler,
 bpmn.io, Signavio, Bizagi, ADONIS, Bonita) : tout espace de noms se
@@ -278,9 +278,8 @@ def _parser_processus(mi: Mi, proc: ET.Element, pid: str,
             if s and c:
                 mi.flux_donnees.append((s, c))
         elif t == "ioSpecification":
-            # données d'entrée et de sortie du processus : relevées pour
-            # l'extension « donnees-processus », ignorées par la transformation
-            # de référence
+            # données d'entrée et de sortie du processus : relevées ici, la
+            # transformation les traite comme des objets de données (P2)
             for enfant in elem:
                 if _local(enfant.tag) in ("dataInput", "dataOutput") and enfant.get("id"):
                     mi.donnees_processus[enfant.get("id")] = enfant.get("name") or ""
@@ -318,7 +317,7 @@ def _parser_sous_processus(mi: Mi, elem: ET.Element, nid: str, pid: str,
 
 def _parser_evenement(mi: Mi, elem: ET.Element, nid: str, t: str, pid: str) -> None:
     """Un événement, porteur s'il a une définition de message ou de
-    signal ; une frontière renseigne beta et son caractère interrupteur."""
+    signal ; une frontière renseigne beta et son caractère interruptif."""
     definitions = [_local(x.tag) for x in elem if _local(x.tag).endswith("EventDefinition")]
     porteur = any(d in DEFINITIONS_PORTEUSES for d in definitions)
     if definitions:

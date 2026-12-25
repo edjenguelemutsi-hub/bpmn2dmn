@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_Instruction_d_une_demande_de_cr_dit"
+             name="Instruction d'une demande de crédit"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.2.1">
+  <decision id="Decision_tache5" name="Vérifier la complétude du dossier">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+  </decision>
+  <decision id="Decision_tache16" name="Évaluer la solvabilité du demandeur">
+    <extensionElements><bpmn2dmn:trace source="tache16" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee19"/></informationRequirement>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache5"/></informationRequirement>
+    <knowledgeRequirement id="kr1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredKnowledge href="#BKM_annot24"/></knowledgeRequirement>
+  </decision>
+  <decision id="Decision_tache26" name="Statuer sur l'octroi du crédit">
+    <extensionElements><bpmn2dmn:trace source="tache26" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache16"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_annot30"/></authorityRequirement>
+  </decision>
+  <businessKnowledgeModel id="BKM_annot24" name="Règle : Calcul du score interne selon la grille en vigueur">
+    <extensionElements><bpmn2dmn:trace source="annot24" pattern="P6"/></extensionElements>
+  </businessKnowledgeModel>
+  <inputData id="InputData_donnee7" name="Demande de crédit">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee19" name="Centrale des risques">
+    <extensionElements><bpmn2dmn:trace source="donnee19" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_annot30" name="Réglementation prudentielle COBAC applicable">
+    <extensionElements><bpmn2dmn:trace source="annot30" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_Instruction_d_une_demande_de_cr_dit">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="82" y="420" width="202" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache16" dmnElementRef="Decision_tache16">
+        <dc:Bounds x="80" y="230" width="206" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache26" dmnElementRef="Decision_tache26">
+        <dc:Bounds x="86" y="40" width="194" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_BKM_annot24" dmnElementRef="BKM_annot24">
+        <dc:Bounds x="-210" y="240" width="230" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee19" dmnElementRef="InputData_donnee19">
+        <dc:Bounds x="116" y="620" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="296" y="620" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_annot30" dmnElementRef="KnowledgeSource_annot30">
+        <dc:Bounds x="478" y="618" width="188" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="364" y="620"/><di:waypoint x="183" y="500"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="183" y="620"/><di:waypoint x="183" y="524"/><di:waypoint x="58" y="524"/><di:waypoint x="58" y="332"/><di:waypoint x="104" y="332"/><di:waypoint x="104" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="183" y="420"/><di:waypoint x="183" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_kr1" dmnElementRef="kr1">
+        <di:waypoint x="20" y="270"/><di:waypoint x="80" y="270"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="183" y="230"/><di:waypoint x="183" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="572" y="618"/><di:waypoint x="572" y="142"/><di:waypoint x="110" y="142"/><di:waypoint x="110" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

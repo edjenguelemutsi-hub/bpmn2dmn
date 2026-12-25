@@ -7,9 +7,10 @@ Télécharge les fichiers du modèle de langue léger de l'indice sémantique
     pip install -r requirements-semantique.txt
     python -X utf8 outils/telecharger-modele.py
 
-Environ 136 Mo. Les fichiers ne sont pas versionnés dans le dépôt ; les
-empreintes attendues sont dans `bpmn2dmn/modeles/minilm-multilingue.sha256`
-et le téléchargement est refusé si elles ne correspondent pas.
+Environ 135 Mo (118 Mo pour le modèle ONNX, 17 Mo pour le tokenizer). Les
+fichiers ne sont pas versionnés dans le dépôt ; les empreintes attendues
+sont dans `bpmn2dmn/modeles/minilm-multilingue.sha256` et le téléchargement
+est refusé si elles ne correspondent pas.
 """
 import hashlib
 import os

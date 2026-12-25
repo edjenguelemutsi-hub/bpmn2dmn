@@ -23,5 +23,5 @@
   ],
   "ecartes": [],
   "verdict_attendu": "conforme",
-  "enseignement": "Seuls les événements à message ou à signal portent une charge utile ; le délai d'instruction n'est pas une donnée d'entrée, même s'il conditionne le résultat."
+  "enseignement": "Les événements à message, à signal ou à condition portent une charge utile ; une minuterie n'en porte pas : le délai d'instruction n'est pas une donnée d'entrée, même s'il conditionne le résultat."
 }

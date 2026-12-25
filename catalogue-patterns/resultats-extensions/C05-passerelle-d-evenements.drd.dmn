@@ -7,7 +7,7 @@
              id="Definitions_Passerelle_d__v_nements_apr_s_une_t_che"
              name="Passerelle d'événements après une tâche"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <dmndi:DMNDI>
     <dmndi:DMNDiagram id="DRD_Passerelle_d__v_nements_apr_s_une_t_">
     </dmndi:DMNDiagram>

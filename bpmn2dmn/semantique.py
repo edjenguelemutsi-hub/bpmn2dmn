@@ -1,32 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-L'indice sémantique de kappa : le caractère décisionnel d'un libellé jugé
-par un modèle de langue léger, et non plus seulement par l'appartenance de
-son verbe à la liste fermée Λ.
+L'indice sémantique de kappa (extension « indice-semantique ») : le
+caractère décisionnel d'un libellé jugé par un modèle de langue léger.
 
-Principe. Un modèle de phrases multilingue (MiniLM-L12, douze couches,
-384 dimensions, distillé pour la paraphrase, exécuté par ONNX Runtime sur
-le processeur, quantifié en entiers de 8 bits) plonge le libellé dans un
-espace où deux phrases de même sens sont proches, quelle que soit leur
-langue. Un classifieur linéaire (régression logistique) appris sur des
-exemples de libellés écrits à la main, décisionnels et non décisionnels,
-dans plusieurs langues et plusieurs domaines, donne au libellé un score
-entre 0 et 1 ; l'indice vaut vrai au-dessus d'un seuil fixé une fois pour
-toutes. Les exemples d'apprentissage ne reprennent aucun libellé du
-corpus de validation : le corpus reste un jeu de test.
-
-Ce que l'indice garde des exigences du cadre : il est déterministe (même
-modèle, mêmes poids, même seuil, même score à chaque exécution ; les
-fichiers sont identifiés par leur empreinte SHA-256), il est tracé (le
-score, le seuil et les exemples d'apprentissage les plus proches sont
-écrits dans le motif de rétention de la décision), et il est optionnel
-(extension « indice-semantique », désactivée par défaut : l'algorithme de
-référence n'en dépend pas et ses sorties ne changent pas).
+Un modèle de phrases multilingue (MiniLM-L12, 384 dimensions, quantifié en
+entiers de 8 bits, exécuté par ONNX Runtime sur le processeur) plonge le
+libellé ; une régression logistique apprise sur les exemples de
+`modeles/exemples-indice-semantique.txt` lui donne un score entre 0 et 1,
+et l'indice vaut vrai au-dessus du seuil enregistré avec le classifieur.
+Le calcul est déterministe (les fichiers sont identifiés par leur
+empreinte SHA-256) ; le score, le seuil et l'exemple d'apprentissage le
+plus proche sont écrits dans le motif. Règle détaillée :
+EXTENSIONS-ALGORITHME.md, section 5.
 
 Dépendances, nécessaires seulement si l'extension est activée :
 numpy, onnxruntime, tokenizers (`pip install -r requirements-semantique.txt`)
 et les fichiers du modèle dans `modeles/minilm-multilingue/` (téléchargés
-par `outils/telecharger-modele.py`, 136 Mo, non versionnés).
+par `outils/telecharger-modele.py`, environ 135 Mo, non versionnés).
 """
 from __future__ import annotations
 
@@ -140,28 +130,29 @@ class Plongeur:
                 for f in FICHIERS_MODELE}
 
     def plonger(self, textes: Sequence[str]):
-        """Vecteurs unitaires (moyenne des états cachés masquée, puis
-        normalisation L2), dans l'ordre des textes ; mémoïsé par texte."""
+        """Vecteurs unitaires (moyenne des états cachés, puis normalisation
+        L2), dans l'ordre des textes ; mémoïsé par texte.
+
+        Chaque texte est plongé isolément : un seul texte par appel du
+        modèle, sans remplissage. Le modèle est quantifié dynamiquement
+        (les plages de quantification sont calculées sur tout le tenseur
+        soumis) : un appel groupé ferait dépendre le vecteur d'un texte des
+        autres textes du lot. Le vecteur, donc le score, est ainsi une
+        fonction du texte seul, quels que soient l'ordre et le groupement
+        des appels."""
         np = self.np
-        a_calculer = [t for t in dict.fromkeys(textes) if t not in self._cache]
-        for debut in range(0, len(a_calculer), 64):
-            lot = a_calculer[debut:debut + 64]
-            encodages = self.tokenizer.encode_batch(lot)
-            L = max(len(e.ids) for e in encodages)
-            ids = np.zeros((len(lot), L), dtype=np.int64)
-            masque = np.zeros((len(lot), L), dtype=np.int64)
-            for i, e in enumerate(encodages):
-                ids[i, :len(e.ids)] = e.ids
-                masque[i, :len(e.ids)] = 1
-            nourriture = {"input_ids": ids, "attention_mask": masque}
+        for t in dict.fromkeys(textes):
+            if t in self._cache:
+                continue
+            jetons = self.tokenizer.encode(t).ids
+            ids = np.asarray([jetons], dtype=np.int64)
+            entrees_modele = {"input_ids": ids, "attention_mask": np.ones_like(ids)}
             if "token_type_ids" in self.entrees:
-                nourriture["token_type_ids"] = np.zeros_like(ids)
-            sortie = self.session.run(None, nourriture)[0]
-            m = masque[:, :, None].astype(np.float32)
-            v = (sortie * m).sum(1) / np.maximum(m.sum(1), 1e-9)
-            v = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
-            for t, vec in zip(lot, v):
-                self._cache[t] = vec.astype(np.float32)
+                entrees_modele["token_type_ids"] = np.zeros_like(ids)
+            sortie = self.session.run(None, entrees_modele)[0]
+            v = sortie[0].mean(axis=0)
+            v = v / max(float(np.linalg.norm(v)), 1e-9)
+            self._cache[t] = v.astype(np.float32)
         return np.stack([self._cache[t] for t in textes]) if textes \
             else np.zeros((0, 384), dtype=np.float32)
 
@@ -307,7 +298,8 @@ def entrainer(exemples: List[Tuple[str, str]], plongeur: Optional[Plongeur] = No
         "modele": {"depot": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
                    "fichiers": plongeur.empreintes(), "dimension": int(X.shape[1]),
                    "longueur_max_jetons": LONGUEUR_MAX,
-                   "agregation": "moyenne masquée puis normalisation L2"},
+                   "agregation": "libellé plongé isolément, moyenne des états "
+                                 "cachés puis normalisation L2"},
         "apprentissage": {"exemples": len(y), "decisions": int(y.sum()),
                           "non_decisions": int(len(y) - y.sum()),
                           "C": C, "ponderation": "balanced", "graine": graine,

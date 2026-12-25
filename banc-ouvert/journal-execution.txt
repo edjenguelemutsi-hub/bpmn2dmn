@@ -1,24 +1,24 @@
-  250 / 3761 modèles (9 s)
-  500 / 3761 modèles (15 s)
-  750 / 3761 modèles (22 s)
-  1000 / 3761 modèles (29 s)
-  1250 / 3761 modèles (37 s)
-  1500 / 3761 modèles (46 s)
-  1750 / 3761 modèles (55 s)
-  2000 / 3761 modèles (61 s)
-  2250 / 3761 modèles (67 s)
-  2500 / 3761 modèles (74 s)
-  2750 / 3761 modèles (81 s)
-  3000 / 3761 modèles (88 s)
-  3250 / 3761 modèles (98 s)
-  3500 / 3761 modèles (109 s)
-  3750 / 3761 modèles (119 s)
-  3761 / 3761 modèles (119 s)
-résultats : C:\Users\edjenguele\Documents\Soutenance francis\Soutenance V4\application\bpmn2dmn\banc-ouvert\resultats.csv
-synthèse : C:\Users\edjenguele\Documents\Soutenance francis\Soutenance V4\application\bpmn2dmn\banc-ouvert\synthese.md
+  250 / 3761 modèles (12 s)
+  500 / 3761 modèles (21 s)
+  750 / 3761 modèles (29 s)
+  1000 / 3761 modèles (38 s)
+  1250 / 3761 modèles (46 s)
+  1500 / 3761 modèles (54 s)
+  1750 / 3761 modèles (62 s)
+  2000 / 3761 modèles (68 s)
+  2250 / 3761 modèles (76 s)
+  2500 / 3761 modèles (87 s)
+  2750 / 3761 modèles (96 s)
+  3000 / 3761 modèles (102 s)
+  3250 / 3761 modèles (113 s)
+  3500 / 3761 modèles (127 s)
+  3750 / 3761 modèles (138 s)
+  3761 / 3761 modèles (139 s)
+résultats : banc-ouvert\resultats.csv
+synthèse : banc-ouvert\synthese.md
 # Banc d'essai ouvert : synthèse
 
-Modèles : 3761 (3754 lus, 7 en échec de lecture) ; durée totale 120 s.
+Modèles : 3761 (3754 lus, 7 en échec de lecture) ; durée totale 139 s.
 Variantes : référence et « definition-etendue » sur tous les modèles lus ; « definition-etendue + indice-semantique » : oui.
 
 ## Robustesse de la chaîne (variante de référence)
@@ -28,10 +28,10 @@ Variantes : référence et « definition-etendue » sur tous les modèles lus ; 
 | invariants 8/8 respectés | 3754 | 3754 | 100.0 % |
 | DMN produit relu conforme | 3754 | 3754 | 100.0 % |
 | DRD sans circuit | 3754 | 3754 | 100.0 % |
-| aller-retour T(T⁻¹(M)) = M | 35 | 35 | 100.0 % |
+| aller-retour T(T⁻¹(M)) = M | 26 | 26 | 100.0 % |
 | deux exécutions identiques | 3754 | 3754 | 100.0 % |
 
-Durée moyenne d'une extraction complète : 3.52 ms (maximum 50.26 ms).
+Durée moyenne d'une extraction complète : 3.84 ms (maximum 17.1 ms).
 
 ## Variante de référence
 
@@ -39,15 +39,15 @@ Durée moyenne d'une extraction complète : 3.52 ms (maximum 50.26 ms).
 
 | collection | modèles | lus | activités | candidats DA | retenus DA* | position seule | lexique seul | deux | non corroborés | hors définition corroborées | décisions | exigences | points expert | questions par décision | modèles sans décision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| bfr | 3732 | 3732 | 32456 | 114 | 34 | 34 | 0 | 0 | 80 | 8603 | 34 | 10 | 8697 | 255.79 | 3710 |
-| miwg | 22 | 22 | 213 | 79 | 34 | 16 | 6 | 12 | 45 | 21 | 34 | 16 | 77 | 2.26 | 9 |
+| bfr | 3732 | 3732 | 32456 | 114 | 16 | 16 | 0 | 0 | 98 | 4788 | 16 | 8 | 4891 | 305.69 | 3719 |
+| miwg | 22 | 22 | 213 | 79 | 32 | 14 | 6 | 12 | 47 | 13 | 32 | 23 | 71 | 2.22 | 9 |
 
 ### bpmn-for-research, par langue du cours
 
 | langue | modèles | lus | activités | candidats DA | retenus DA* | position seule | lexique seul | deux | non corroborés | hors définition corroborées | décisions | exigences | points expert | questions par décision | modèles sans décision |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| DE | 3530 | 3530 | 30616 | 113 | 34 | 34 | 0 | 0 | 79 | 8074 | 34 | 10 | 8167 | 240.21 | 3508 |
-| EN | 202 | 202 | 1840 | 1 | 0 | 0 | 0 | 0 | 1 | 529 | 0 | 0 | 530 | - | 202 |
+| DE | 3530 | 3530 | 30616 | 113 | 16 | 16 | 0 | 0 | 97 | 4383 | 16 | 8 | 4485 | 280.31 | 3517 |
+| EN | 202 | 202 | 1840 | 1 | 0 | 0 | 0 | 0 | 1 | 405 | 0 | 0 | 406 | - | 202 |
 
 ## Variante « definition-etendue »
 
@@ -56,4 +56,3 @@ Les activités de tout type sont candidates dès qu'un indice les corrobore ; re
 ### Par collection
 
 | collection | modèles | lus | activités | candidats DA | retenus DA* | position seule | lexique seul | deux | non corroborés | hors définition corroborées | décisions | exigences | points expert | questions par décision | modèles sans décision |
-fin banc: 0

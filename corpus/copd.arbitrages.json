@@ -1,0 +1,11 @@
+{
+  "_commentaire": "Arbitrages de l'expert pour la BPCO : le rôle du médecin reconnu comme autorité, l'annotation sur l'état du patient requalifiée en donnée d'entrée. Avec ces arbitrages, l'outil pose les douze arcs comparés aux treize arcs publiés (mémoire, chapitre 4).",
+  "candidats": {},
+  "ressources": {
+    "Physician": "KS"
+  },
+  "annotations": {
+    "an_stage": "I"
+  },
+  "renommages": {}
+}

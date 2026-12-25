@@ -1,7 +1,7 @@
 {
   "id": "A10",
   "titre": "Dépendance entre deux décisions",
-  "pattern": "P4 raffiné + P2 raffiné : d1 produit une donnée lue par d2 → IR décision → décision",
+  "pattern": "P4 raffiné + P2 raffiné : d1 produit une donnée lue par d2, ce qui donne l'exigence d'information d1 → d2",
   "elements_bpmn": "deux userTask décisionnelles, dataOutputAssociation, dataInputAssociation",
   "decisions": [
     "Vérifier la complétude du dossier",

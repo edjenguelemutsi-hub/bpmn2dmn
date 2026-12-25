@@ -6,7 +6,7 @@ registre des expérimentations.
 Chaque exécution de la transformation T sur un modèle BPMN est résumée par
 une ligne chiffrée : taille et composition du modèle source Mi, candidats
 DA et retenus DA* avec les indices de corroboration, sommets et exigences
-du DRD Mf par type et par pattern, périmètre d'automatisation (points
+du DRD Mf par type et par patron, périmètre d'automatisation (points
 soumis à l'expert, éléments écartés), vérifications (acyclicité,
 invariants, relecture du DMN, aller-retour), mesure contre la référence
 experte quand elle existe (précision, rappel), structure du DRD (taille,
@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .metamodeles import BKM, DECISION, INPUT_DATA, KNOWLEDGE_SOURCE, Mf, Mi
 from .qualification import kappa
-from .transformation import LIBELLES_HORS_DEFINITION, TYPES_DA
+from .transformation import TYPES_DA
 from .validation import mesurer_decisions, verifier_dmn_serialise, verifier_invariants
 
 # (nom de colonne, groupe, libellé, définition)
@@ -43,12 +43,13 @@ COLONNES: List[Tuple[str, str, str, str]] = [
      "Nom du ou des processus déclarés dans le fichier BPMN."),
     ("contexte", "Identification", "Contexte d'exécution",
      "Comment l'extraction a été lancée : ligne de commande, application "
-     "web, validation du corpus, catalogue de patterns, test."),
+     "web, validation du corpus, catalogue de patrons (valeur consignée : "
+     "« catalogue de patterns »), test."),
     ("arbitrages", "Identification", "Arbitrages appliqués",
      "Nombre de verdicts de l'expert appliqués (candidats + ressources + "
      "annotations + renommages) ; 0 = première extraction, sans arbitrage."),
     ("variante", "Identification", "Variante de l'algorithme",
-     "« reference » pour l'algorithme de référence tel que défini ; sinon la liste "
+     "« reference » pour l'algorithme raffiné, sans extension ; sinon la liste "
      "des extensions activées."),
     ("version", "Identification", "Version de l'outil",
      "Version du transformateur ayant produit la ligne."),
@@ -73,7 +74,10 @@ COLONNES: List[Tuple[str, str, str, str]] = [
      "Passerelles d'événements et complexes."),
     ("evenements", "Modèle source (Mi)", "|E_v| événements", "Toutes natures."),
     ("evenements_porteurs", "Modèle source (Mi)", "Événements porteurs",
-     "Événements à définition message ou signal (candidats de P3)."),
+     "Événements porteurs de données relevés à la lecture : définition de "
+     "message ou de signal, ou flux de message reçu (candidats de P3). Les "
+     "événements conditionnels, porteurs depuis la version 1.3.0, sont "
+     "marqués par la transformation et ne sont pas comptés ici."),
     ("evenements_frontiere", "Modèle source (Mi)", "Événements-frontière", ""),
     ("objets_donnees", "Modèle source (Mi)", "|D_o| objets de données", ""),
     ("magasins_donnees", "Modèle source (Mi)", "|D_s| magasins de données", ""),
@@ -93,7 +97,8 @@ COLONNES: List[Tuple[str, str, str, str]] = [
     ("da_retenus", "Détection (DA, κ)", "|DA*| retenus",
      "Candidats corroborés par κ ou retenus par l'expert : les décisions du DRD."),
     ("da_position_seule", "Détection (DA, κ)", "Retenus par la position seule",
-     "Indice de position (passerelle exclusive ou inclusive à la suite) sans verbe de décision."),
+     "Indice de position (passerelle exclusive ou inclusive de branchement à la suite) "
+     "sans verbe de décision."),
     ("da_lexical_seul", "Détection (DA, κ)", "Retenus par le lexique seul",
      "Verbe de décision du lexique Λ dans le libellé, sans passerelle."),
     ("da_deux_indices", "Détection (DA, κ)", "Retenus par les deux indices", ""),
@@ -116,20 +121,20 @@ COLONNES: List[Tuple[str, str, str, str]] = [
     ("ef_exigences", "DRD (Mf)", "|E_f| exigences", "IR + KR + AR."),
     ("ir", "DRD (Mf)", "IR exigences d'information", ""),
     ("ir_donnee_decision", "DRD (Mf)", "IR donnée vers décision", ""),
-    ("ir_decision_decision", "DRD (Mf)", "IR décision vers décision", "Arcs du pattern P4."),
+    ("ir_decision_decision", "DRD (Mf)", "IR décision vers décision", "Arcs du patron P4."),
     ("kr", "DRD (Mf)", "KR exigences de connaissance", ""),
     ("ar", "DRD (Mf)", "AR exigences d'autorité", ""),
-    ("p2_objets", "Patterns", "P2 : objets de données", "Données d'entrée issues d'objets."),
-    ("p2_magasins", "Patterns", "P2 : magasins de données", "Données d'entrée issues de magasins."),
-    ("p3_evenements", "Patterns", "P3 : événements",
+    ("p2_objets", "Patrons", "P2 : objets de données", "Données d'entrée issues d'objets."),
+    ("p2_magasins", "Patrons", "P2 : magasins de données", "Données d'entrée issues de magasins."),
+    ("p3_evenements", "Patrons", "P3 : événements",
      "Données d'entrée issues d'événements porteurs."),
-    ("p3_optionnels", "Patterns", "P3 : frontières non interruptrices",
+    ("p3_optionnels", "Patrons", "P3 : frontières non interruptives",
      "Données d'entrée marquées « (optionnel) »."),
-    ("p4_dependances", "Patterns", "P4 : dépendances entre décisions", ""),
-    ("p5_sources", "Patterns", "P5 : sources issues de rôles", ""),
-    ("p6_donnees", "Patterns", "P6 : annotations en donnée d'entrée", ""),
-    ("p6_sources", "Patterns", "P6 : annotations en source de connaissance", ""),
-    ("p6_bkm", "Patterns", "P6 : annotations en BKM", ""),
+    ("p4_dependances", "Patrons", "P4 : dépendances entre décisions", ""),
+    ("p5_sources", "Patrons", "P5 : sources issues de rôles", ""),
+    ("p6_donnees", "Patrons", "P6 : annotations en donnée d'entrée", ""),
+    ("p6_sources", "Patrons", "P6 : annotations en source de connaissance", ""),
+    ("p6_bkm", "Patrons", "P6 : annotations en BKM", ""),
     # périmètre d'automatisation
     ("points_expert", "Périmètre d'automatisation", "Points soumis à l'expert", "Total."),
     ("pe_candidats", "Périmètre d'automatisation", "dont candidats",
@@ -187,8 +192,8 @@ COLONNES: List[Tuple[str, str, str, str]] = [
     ("duree_transformation_ms", "Durées", "Durée de transformation (ms)", "Exécution de T."),
     ("duree_serialisation_ms", "Durées", "Durée de sérialisation (ms)", "Écriture du DMN."),
     ("duree_totale_ms", "Durées", "Durée totale (ms)", ""),
-    # colonnes ajoutées par la version 1.2 (indice sémantique, tables de décision) ;
-    # elles sont en fin de table pour que les registres antérieurs restent lisibles
+    # indice sémantique et tables de décision : colonnes placées en fin de
+    # table pour que les registres écrits sans elles restent lisibles
     ("da_semantique", "Détection (DA, κ)", "Candidats à indice sémantique",
      "Avec l'extension « indice-semantique » : candidats dont le libellé est jugé "
      "décisionnel par le modèle de langue léger ; vide sans l'extension."),
@@ -206,9 +211,6 @@ COLONNES: List[Tuple[str, str, str, str]] = [
 ]
 
 NOMS_COLONNES = [c[0] for c in COLONNES]
-COLONNES_IDENTIFICATION = ("experience", "horodatage", "code_modele", "fichier",
-                           "modele", "contexte", "arbitrages", "variante",
-                           "version")
 
 _TYPES_ACTIVITES_AUTRES = {"sendTask", "receiveTask", "manualTask", "scriptTask",
                            "callActivity", "transaction", "adHocSubProcess"}
@@ -333,15 +335,12 @@ def _mesurer_drd(mf: Mf, ligne) -> None:
     ligne["ir_donnee_decision"] = len(ir) - ligne["ir_decision_decision"]
     ligne["kr"] = len(mf.KR)
     ligne["ar"] = len(mf.AR)
-    ligne["p2_objets"] = ligne["p2_magasins"] = 0
+    # P2 (objets et magasins de données) est compté par `ventiler_p2`,
+    # qui a besoin de Mi
     ligne["p3_evenements"] = ligne["p3_optionnels"] = 0
     ligne["p5_sources"] = ligne["p6_donnees"] = ligne["p6_sources"] = ligne["p6_bkm"] = 0
     for n in mf.noeuds.values():
-        if n.pattern == "P2":
-            # l'origine est un objet ou un magasin : le nom du nœud Mf ne le
-            # dit pas, la catégorie est relue sur l'identifiant d'origine
-            ligne["p2_objets"] += 1
-        elif n.pattern == "P3":
+        if n.pattern == "P3":
             ligne["p3_evenements"] += 1
             if n.nom.endswith("(optionnel)"):
                 ligne["p3_optionnels"] += 1
@@ -364,7 +363,7 @@ def _mesurer_drd(mf: Mf, ligne) -> None:
 
 
 def ventiler_p2(mi: Mi, mf: Mf, ligne) -> None:
-    """Sépare, parmi les données d'entrée du pattern P2, celles issues
+    """Sépare, parmi les données d'entrée du patron P2, celles issues
     d'objets de données de celles issues de magasins (l'information est
     dans Mi, pas dans Mf)."""
     objets = magasins = 0

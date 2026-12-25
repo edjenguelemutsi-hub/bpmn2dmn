@@ -1,26 +1,20 @@
 # -*- coding: utf-8 -*-
 """
 Lecture des conditions écrites sur les flux de séquence et écriture de
-tests unaires FEEL, pour l'ébauche des tables de décision (extension
-« logique »).
+tests unaires FEEL, pour les tables de décision (extension « logique »).
 
-Une condition de flux est écrite dans le langage que le modélisateur a
-choisi : FEEL (`montant > 5000 and pays = "CM"`), JUEL de Camunda
-(`${montant > 5000 && paysARisque}`), JavaScript ou Groovy
-(`montant > 5000 || !paysARisque`). L'analyseur accepte le sous-ensemble
-commun à ces langages : comparaisons d'une variable à un littéral
-(nombre, chaîne, booléen), variables booléennes nues, négation,
-conjonction, disjonction, parenthèses. Tout ce qui sort de ce
-sous-ensemble (appel de fonction, arithmétique, comparaison de deux
-variables) rend la condition « non lue » : la règle de la table garde
-alors ses cellules à compléter et la condition d'origine en description,
-rien n'est deviné.
+L'analyseur accepte le sous-ensemble commun à FEEL, JUEL (Camunda),
+JavaScript et Groovy : comparaisons d'une variable à un littéral (nombre,
+chaîne, booléen), variables booléennes nues, négation, conjonction,
+disjonction, parenthèses. Hors de ce sous-ensemble (appel de fonction,
+arithmétique, comparaison de deux variables), la condition est « non
+lue » et `analyser` retourne None.
 
 Le résultat est une forme normale disjonctive : une liste de conjonctions
-d'atomes ; chaque conjonction devient une règle de la table (une
-disjonction donne donc plusieurs règles pour une même branche), et les
-atomes portant sur une même variable sont réunis en un test unaire FEEL
+d'atomes. Chaque conjonction devient une règle de la table ; les atomes
+portant sur une même variable sont réunis en un test unaire FEEL
 (`> 5000`, `"CM"`, `true`, `[18..65)`, `not("A", "B")`).
+Règle détaillée : EXTENSIONS-ALGORITHME.md, section 4.
 """
 from __future__ import annotations
 
@@ -224,16 +218,6 @@ def analyser(texte: str) -> Optional[FND]:
     return fnd
 
 
-def variables(fnd: FND) -> List[str]:
-    """Les variables de la forme normale, dans l'ordre d'apparition."""
-    vues: List[str] = []
-    for conj in fnd:
-        for a in conj:
-            if a.variable not in vues:
-                vues.append(a.variable)
-    return vues
-
-
 def test_unaire(atomes: List[Atome]) -> str:
     """Le test unaire FEEL d'une cellule, pour les atomes d'une même
     variable dans une même règle : « - » sans atome, un intervalle pour une
@@ -289,18 +273,6 @@ def libelle_booleen(libelle: str) -> Optional[bool]:
     if n in _FAUX:
         return False
     return None
-
-
-def condition_feel(conj: Conjonction) -> str:
-    """Réécrit une conjonction en expression FEEL complète (pour reporter
-    une règle de table de décision dans la condition d'un flux)."""
-    parties = []
-    for a in conj:
-        if a.type_ == "boolean" and a.operateur == "=":
-            parties.append(a.variable if a.valeur == "true" else "not(%s)" % a.variable)
-        else:
-            parties.append("%s %s %s" % (a.variable, a.operateur, a.valeur))
-    return " and ".join(parties)
 
 
 def regle_vers_condition(cellules: Dict[str, str], types: Dict[str, str]) -> str:

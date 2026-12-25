@@ -16,7 +16,7 @@
       "id": "Decision_Tache_4",
       "nom": "Coter le dossier de l'opérateur",
       "origine": "Tache_4",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.45 (seuil 0.50), proche de « Enregistrer la commande dans le système » (non décision, similarité 0.59)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.33 (seuil 0.50), proche de « Assign the case to a handler » (décision, similarité 0.63)"
     }
   ],
   "inputs": [],
@@ -42,7 +42,7 @@
       "cle": "Annotation_6",
       "categorie": "annotation",
       "objet": "Barème de cotation par catégorie d'opérateur",
-      "motif": "proposée comme MODÈLE DE CONNAISSANCE MÉTIER (règle exécutable)",
+      "motif": "proposée comme MODÈLE DE CONNAISSANCE MÉTIER (elle énonce une règle, dont la logique reste à écrire)",
       "proposition": "BKM"
     }
   ],
@@ -50,14 +50,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_4": {
       "passerelle": "Demande recevable ?",

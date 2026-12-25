@@ -1,7 +1,7 @@
 {
   "id": "C08",
   "titre": "Annotation ambiguë",
-  "pattern": "γ indéterminé : une annotation sans indice n'est pas qualifiée",
+  "pattern": "Π2 / P6 (γ) : une annotation sans indice n'est pas qualifiée, non tranchée",
   "elements_bpmn": "textAnnotation, association, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"
@@ -14,6 +14,6 @@
     "annotation"
   ],
   "ecartes": [],
-  "verdict_attendu": "limite",
-  "enseignement": "Le lexique de γ ne reconnaît ni autorité ni règle : la question « donnée ou source de connaissance ? » est posée à l'expert, limite assumée des heuristiques lexicales."
+  "verdict_attendu": "point-expert",
+  "enseignement": "Le lexique de γ ne reconnaît ni autorité ni règle : la question « donnée ou source de connaissance ? » est posée à l'expert, comme pour A03, et aucun nœud n'est créé avant arbitrage."
 }

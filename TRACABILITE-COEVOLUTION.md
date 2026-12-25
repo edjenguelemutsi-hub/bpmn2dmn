@@ -1,6 +1,6 @@
 # Traçabilité et co-évolution entre le processus et le modèle de décision
 
-Version 1.2 (novembre 2026). Ce document décrit comment l'outil relie chaque
+Version 1.3.0. Ce document décrit comment l'outil relie chaque
 élément du DRD produit à l'élément du processus dont il vient, et comment ce
 lien sert dans les deux sens : reporter sur le processus les modifications
 faites au DRD (`synchroniser`), et dire ce qu'une modification du processus
@@ -24,10 +24,17 @@ variable `montant` d'une condition (P7) s'appelle
 `InputData_condition_montant`. Un identifiant déjà pris reçoit un suffixe
 numérique. L'identité d'un sommet ne dépend donc ni de l'ordre de parcours ni
 des autres éléments : ajouter une tâche au processus ne renumérote pas les
-décisions, ce qui n'était pas le cas des identifiants `D1`, `D2`... de la
-version 1.0. Le DRD lui-même (sommets, types, noms, exigences, points soumis
-à l'expert) est inchangé : les tests `tests/test_v4.py` vérifient
-l'équivalence avec les sorties publiées de la version 1.0.
+décisions, ce qui n'était pas le cas des identifiants numérotés `D1`,
+`D2`... des versions antérieures à la 1.2. Ces identifiants ne changent pas
+le DRD lui-même : sur FIMEX, `tests/test_tracabilite_coevolution.py` vérifie
+que les sommets (types, noms) et les exigences sont ceux d'une sortie
+conservée dans le registre avec les identifiants numérotés. (La version
+1.2.1 modifie par ailleurs l'indice de position, restreint aux passerelles
+de branchement, et le modèle `corpus/copd.bpmn` ; la version 1.3.0 intègre
+à l'algorithme raffiné trois généralisations qui étaient des extensions,
+de sorte qu'une donnée déclarée par le processus ou un événement
+conditionnel donnent eux aussi une donnée d'entrée tracée (patrons P2 et
+P3) : voir `README.md`, « Changes in 1.2.1 » et « Changes in 1.3.0 ».)
 
 **Un élément de trace dans le DMN.** Chaque sommet et chaque exigence du
 fichier DMN porte, dans l'élément `extensionElements` que la norme réserve
@@ -67,7 +74,9 @@ python cli.py synchroniser corpus/fimex.bpmn fimex-modifie.dmn -a corpus/fimex.a
                            [-o fimex-mis-a-jour.bpmn] [--json rapport.json] [--extensions logique]
 ```
 
-Le modélisateur a retouché le DRD dans Camunda Modeler. L'outil rejoue la
+Le modélisateur a retouché le DRD dans Camunda Modeler (`fimex-modifie.dmn`
+n'est pas livré : c'est le DRD produit par `transformer`, retouché par
+l'utilisateur). L'outil rejoue la
 transformation sur le BPMN d'origine (avec les arbitrages d'origine), met en
 correspondance le DRD ainsi recalculé et le DRD modifié (par identifiant,
 sinon par élément source de la trace, sinon par type et nom), puis reporte
@@ -75,14 +84,16 @@ chaque différence sur le fichier BPMN, élément par élément, sans toucher au
 reste du processus. Le fichier est édité avec lxml : espaces de noms,
 commentaires, attributs des outils et mise en page sont conservés ; les
 éléments ajoutés reçoivent une forme de diagramme près de la tâche à
-laquelle ils se rattachent.
+laquelle ils se rattachent. Une condition écrite sur un flux reprend le
+préfixe que le fichier donne à BPMN, et n'en porte aucun quand BPMN est
+l'espace de noms par défaut du fichier (version 1.3.2).
 
 | Modification lue dans le DRD | Ce qui est fait dans le processus |
 |---|---|
 | décision renommée | la tâche est renommée ; si un renommage d'arbitrage existait déjà pour cette tâche (l'expert avait choisi de garder le libellé de la tâche et de nommer la décision autrement), c'est l'arbitrage qui est mis à jour et le libellé est conservé |
 | décision nouvelle | une tâche utilisateur et sa passerelle de verdict sont insérées après la tâche d'une décision qu'elle requiert, sinon avant la tâche d'une décision qui la requiert, sinon après l'événement de début ; même couloir que le point d'insertion |
 | décision retirée | la tâche n'est pas supprimée : elle devient un candidat écarté par arbitrage (`candidats: {id: false}`) |
-| donnée d'entrée renommée | l'objet ou le magasin de données (P2) ou l'événement (P3) est renommé ; pour une donnée issue d'une annotation (P6), le nom est posé par arbitrage (`noms`) ; une variable de condition (P7) n'est pas renommée (les conditions devraient être réécrites) |
+| donnée d'entrée renommée | l'objet ou le data store (P2) ou l'événement (P3) est renommé ; pour une donnée issue d'une annotation (P6), le nom est posé par arbitrage (`noms`) ; une variable de condition (P7) n'est pas renommée (les conditions devraient être réécrites) |
 | donnée d'entrée nouvelle | un objet de données est créé près de la première décision qui la lit, et une lecture (`dataInputAssociation`) est ajoutée à chaque tâche de décision qui la requiert |
 | donnée d'entrée retirée | les lectures sont retirées des tâches ; l'objet est supprimé s'il n'a plus aucune lecture ni écriture ; une annotation (P6) ou une variable (P7) est écartée par arbitrage |
 | exigence d'information ajoutée (donnée vers décision) | une lecture est ajoutée à la tâche (donnée P2) ; pour une donnée issue d'un événement, d'une annotation ou d'une condition, rien n'est inventé, le rapport le dit |
@@ -93,11 +104,11 @@ laquelle ils se rattachent.
 | exigence d'autorité ou de connaissance ajoutée ou retirée depuis une annotation | l'association est ajoutée ou retirée ; une annotation sans plus aucune association est supprimée |
 | exigence d'autorité depuis un rôle (couloir) ajoutée ou retirée | rien n'est modifié : un rôle gouverne toutes les tâches de son couloir, déplacer la tâche se fait dans l'outil de modélisation ; le rapport le dit |
 | source issue d'un rôle retirée | le rôle est écarté par arbitrage (`ressources: {nom: "non"}`) |
-| règles d'une table de décision écrites | chaque règle est reportée en condition FEEL sur le flux sortant de la passerelle qui suit la tâche (`conditionExpression`, langage FEEL) ; la règle du flux par défaut pose l'attribut `default` de la passerelle ; les règles sont appariées aux flux par le libellé du flux, sinon par le nom du nœud cible, sinon par le rang |
+| règles d'une table de décision écrites | chaque règle est reportée en condition FEEL sur le flux sortant de la passerelle de branchement qui suit la tâche, celle sur laquelle la table est construite, une passerelle de convergence étant traversée (`conditionExpression`, langage FEEL) ; la règle du flux par défaut pose l'attribut `default` de la passerelle ; les règles sont appariées aux flux par le libellé du flux, sinon par le nom du nœud cible, sinon par le rang |
 | sommet sans aucune exigence | signalé : un sommet orphelin n'a pas d'image dans un processus |
 
-Quand une tâche renommée n'est plus corroborée par κ (verbe hors lexique,
-pas de passerelle), la décision serait perdue : l'outil ajoute l'arbitrage
+Quand une tâche renommée n'est plus corroborée par corrobore (verbe hors lexique,
+pas de passerelle de branchement à sa suite), la décision serait perdue : l'outil ajoute l'arbitrage
 `candidats: {id: true}` (l'expert la confirme) et le dit.
 
 **Vérification.** La transformation est rejouée sur le BPMN mis à jour avec
@@ -116,10 +127,11 @@ pourquoi ; cohérence ; écarts).
 ## 3. BPMN vers DMN : `impact`
 
 ```
-python cli.py impact fimex.drd.dmn corpus/fimex-modifie.bpmn -a corpus/fimex.arbitrages.json [--json rapport.json]
+python cli.py impact fimex.dmn fimex-modifie.bpmn -a corpus/fimex.arbitrages.json [--json rapport.json]
 ```
 
-Le processus a changé. L'outil transforme le nouveau BPMN et compare le DRD
+Le processus a changé (`fimex-modifie.bpmn` n'est pas livré : c'est une copie
+du processus modifiée par l'utilisateur). L'outil transforme le nouveau BPMN et compare le DRD
 obtenu au DRD précédemment produit, sommet par sommet (identifiants
 stables, puis trace, puis type et nom) et exigence par exigence : sommets
 conservés, renommés, nouveaux, disparus ; exigences conservées, nouvelles,
@@ -156,6 +168,9 @@ décision de l'outil est écrite dans le rapport.
 Module `bpmn2dmn/coevolution.py` (`EditeurBPMN`, `synchroniser`, `impact`,
 `fichier_trace`) ; identifiants stables dans `transformation._Fabrique` ;
 trace écrite par `serialiseur` et relue par `inverse.parser_dmn`. Tests :
-`tests/test_v4.py` (classes `TestIdentifiantsEtTrace`, `TestCoevolution`),
-validation XSD du BPMN mis à jour dans `outils/valider_xsd.py`, parcours de
+`tests/test_tracabilite_coevolution.py` (classes `TestIdentifiantsEtTrace`,
+`TestCoevolution`),
+validation XSD du BPMN mis à jour dans `outils/valider_xsd.py`, mesure sur
+le corpus et sur des modèles écrits par d'autres par
+`outils/mesurer-coevolution.py`, parcours de
 l'interface `tests/controle_interface.py` (mode `?auto=5`).

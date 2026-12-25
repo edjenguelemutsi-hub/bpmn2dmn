@@ -7,9 +7,9 @@
              id="Definitions_D_cision_encod_e_dans_les_conditions_des"
              name="Décision encodée dans les conditions des flux"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_2" name="Calculer le montant des droits">
-    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive ; indice sémantique : score 0.82 (seuil 0.50), proche de « Fixer le montant de l'indemnité » (décision, similarité 0.67) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive ; indice sémantique : score 0.80 (seuil 0.50), proche de « Estimer le montant de la prime » (décision, similarité 0.72) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P7"/></extensionElements><requiredInput href="#InputData_condition_montant"/></informationRequirement>
     <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P7"/></extensionElements><requiredInput href="#InputData_condition_paysARisque"/></informationRequirement>
     <decisionTable id="Decision_Tache_2_table" hitPolicy="UNIQUE">

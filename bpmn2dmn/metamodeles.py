@@ -9,13 +9,13 @@ ressource rho, beta associe chaque événement frontière à son hôte.
 Mf = (Gf, tau_f) avec Gf = (V_f, E_f) : V_f = D ∪ BKM ∪ I ∪ KS. E_f est
 l'ensemble unifié des exigences ; IR, KR et AR s'en déduisent par la
 dérivation canonique et ne sont jamais construits à part.
-Chaque nœud garde sa provenance (identifiant source, pattern appliqué),
-la traçabilité étant une exigence du cadre (objectif OS4).
+Chaque nœud garde sa provenance (identifiant source, patron appliqué),
+la traçabilité étant une exigence du cadre (objectif 5 du mémoire).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Tuple
 
 # typage tau_i : natures contextuelles et sous-types BPMN normalisés
 ACTIVITES = {
@@ -46,12 +46,9 @@ class NoeudFlux:
     nature: str = ""                   # "activite" | "passerelle" | "evenement"
     ressource: Optional[str] = None    # rho(v) : nom du couloir (lane)
     porteur_donnees: bool = False      # événement à définition message/signal
+                                       # (conditionnelle : posé par la transformation)
     interrompt: bool = True            # boundaryEvent : cancelActivity
     processus: str = ""                # id du process propriétaire
-
-    @property
-    def est_activite(self) -> bool:
-        return self.nature == "activite"
 
 
 @dataclass
@@ -72,7 +69,7 @@ class Mi:
     flux_sequence: List[Tuple[str, str, str]] = field(default_factory=list)
     #   E_s : (source, cible, libellé)
     flux_donnees: List[Tuple[str, str]] = field(default_factory=list)
-    #   E_d : (source, cible) — orienté ; couvre lectures, écritures
+    #   E_d : (source, cible), orienté ; couvre lectures, écritures
     #   et associations d'annotations (annotation -> activité)
     beta: Dict[str, str] = field(default_factory=dict)
     #   événement-frontière -> activité hôte
@@ -81,8 +78,9 @@ class Mi:
     #   dépliage : couloir hérité, frontière posée sur la façade)
     anomalies: List[str] = field(default_factory=list)
     #   défauts non bloquants relevés par le parseur (référence pendante...)
-    # informations relevées pour les extensions de l'algorithme ; sans
-    # extension, aucune n'influence la transformation
+    # informations relevées pour la transformation : données du processus
+    # et définitions d'événements servent l'algorithme raffiné (P2, P3),
+    # les conditions et les flux par défaut servent les extensions
     conditions: Dict[Tuple[str, str], str] = field(default_factory=dict)
     #   (source, cible) d'un flux de séquence -> texte de sa condition
     donnees_processus: Dict[str, str] = field(default_factory=dict)
@@ -151,27 +149,6 @@ class Mi:
                 out.append(t)
         return out
 
-    def atteignable(self, a: str, b: str) -> bool:
-        """a ⪯_s b : chemin de a vers b par les seuls flux de séquence."""
-        adj: Dict[str, List[str]] = {}
-        for s, t, _ in self.flux_sequence:
-            adj.setdefault(s, []).append(t)
-        vus: Set[str] = set()
-        pile = [a]
-        while pile:
-            u = pile.pop()
-            if u == b and u != a or (u == b and b in vus):
-                return True
-            if u in vus:
-                continue
-            vus.add(u)
-            for v in adj.get(u, []):
-                if v == b:
-                    return True
-                if v not in vus:
-                    pile.append(v)
-        return False
-
 
 # typage tau_f : les quatre types de sommets du DRD
 DECISION = "Decision"
@@ -188,14 +165,15 @@ class NoeudMf:
     type: str                          # l'un de TYPES_MF
     nom: str
     origine: str = ""                  # id de l'élément Mi source
-    pattern: str = ""                  # P1..P6 (traçabilité)
+    pattern: str = ""                  # P1 à P7 (traçabilité)
 
 
 @dataclass
 class PointExpert:
     """Un point d'indétermination soumis à l'expert (règles ouvertes)."""
     cle: str                           # clé stable pour l'arbitrage
-    categorie: str                     # "candidat" | "ressource" | "annotation" | "hors-definition" | "circuit"
+    categorie: str                     # "candidat" | "ressource" | "annotation"
+                                       # | "hors-definition" | "circuit"
     objet: str                         # libellé de l'élément concerné
     motif: str                         # pourquoi le programme ne tranche pas
     proposition: str = ""              # verdict proposé (jamais imposé)
@@ -211,7 +189,7 @@ class Mf:
     noeuds: Dict[str, NoeudMf] = field(default_factory=dict)   # V_f
     arcs: List[Tuple[str, str]] = field(default_factory=list)  # E_f (unifié)
     arcs_origine: Dict[Tuple[str, str], str] = field(default_factory=dict)
-    #   arc -> pattern qui l'a produit (traçabilité)
+    #   arc -> patron qui l'a produit (traçabilité)
     a_confirmer: List[PointExpert] = field(default_factory=list)
     ecartes: List[PointExpert] = field(default_factory=list)
     delta: Dict[str, str] = field(default_factory=dict)   # activité Mi -> décision Mf
@@ -221,9 +199,9 @@ class Mf:
     extensions: Tuple[str, ...] = ()
     #   extensions de l'algorithme actives lors de la construction
     suggestions_noms: Dict[str, str] = field(default_factory=dict)
-    #   activité Mi -> nom de décision suggéré (extension noms-suggeres)
+    #   activité Mi -> nom suggéré pour une décision retenue par la seule position
     logique: Dict[str, Dict] = field(default_factory=dict)
-    #   décision Mf -> squelette de table de décision (extension logique)
+    #   décision Mf -> table de décision (extension logique)
 
     def par_type(self, t: str) -> List[NoeudMf]:
         return [n for n in self.noeuds.values() if n.type == t]

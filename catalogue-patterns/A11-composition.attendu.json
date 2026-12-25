@@ -1,7 +1,7 @@
 {
   "id": "A11",
   "titre": "Composition des patterns",
-  "pattern": "P1–P6 composés : DRD à deux décisions (P2, P3, P4, P5, P6)",
+  "pattern": "P1 à P6 composés : DRD à deux décisions (P2, P3, P4, P5, P6)",
   "elements_bpmn": "startEvent à message, deux couloirs, objets de données, annotation, passerelles",
   "decisions": [
     "Vérifier la complétude du dossier",
@@ -44,5 +44,5 @@
   ],
   "ecartes": [],
   "verdict_attendu": "conforme",
-  "enseignement": "Les fragments produits par chaque pattern se composent en un DRD unique et acyclique ; les deux rôles et l'annotation restent des points d'arbitrage."
+  "enseignement": "Les fragments produits par chaque patron se composent en un DRD unique et acyclique ; les deux rôles et l'annotation restent des points d'arbitrage."
 }

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Exécution du catalogue de patterns : chaque diagramme de
+Exécution du catalogue de patrons : chaque diagramme de
 `catalogue-patterns/` est lu, transformé sans arbitrage, sérialisé en DMN,
 comparé au DRD attendu (`.attendu.json`) et validé contre les schémas XSD
 de l'OMG lorsque lxml est disponible. Le tableau récapitulatif est écrit
@@ -57,6 +57,7 @@ def observe(mi, mf) -> Dict:
                        for u, v in mf.arcs),
         "points_experts": sorted(p.categorie for p in mf.a_confirmer),
         "ecartes": sorted(p.categorie for p in mf.ecartes),
+        "noms_suggeres": sorted(mf.suggestions_noms.values()),
         "acyclique": mf.acyclique(),
         "invariants_violes": verifier_invariants(mf),
         "anomalies_source": list(mi.anomalies),
@@ -67,7 +68,8 @@ def observe(mi, mf) -> Dict:
 def comparer(attendu: Dict, obs: Dict) -> List[str]:
     """Les écarts entre le DRD attendu et le DRD observé."""
     ecarts = []
-    for cle in ("decisions", "inputs", "sources", "bkms", "points_experts", "ecartes"):
+    for cle in ("decisions", "inputs", "sources", "bkms", "points_experts", "ecartes",
+                "noms_suggeres"):
         if sorted(attendu.get(cle, [])) != obs[cle]:
             ecarts.append("%s : attendu %s, obtenu %s"
                           % (cle, sorted(attendu.get(cle, [])), obs[cle]))
@@ -104,7 +106,7 @@ def valider_xsd(schemas, texte: str, genre: str) -> List[str]:
 
 def executer_un(chemin_bpmn: str, schemas=None, ecrire: bool = True,
                 registre=None, extensions=frozenset()) -> Tuple[Dict, Dict, List[str]]:
-    """Transforme un pattern ; retourne (attendu, observé, écarts). Avec des
+    """Transforme un patron ; retourne (attendu, observé, écarts). Avec des
     extensions, l'attendu de référence ne s'applique plus : seuls les
     invariants sont contrôlés, et la ligne du registre porte la variante."""
     base = os.path.splitext(chemin_bpmn)[0]
@@ -161,25 +163,30 @@ def _resume_drd(obs: Dict) -> str:
     arcs = ", ".join("%s×%d" % (p, n) for p, n in sorted(par.items()) if n)
     pts = ", ".join(obs["points_experts"]) or "aucun"
     ec = ", ".join(obs["ecartes"])
-    return "%s ; arcs : %s ; à arbitrer : %s%s" % (
-        r, arcs or "aucun", pts, (" ; écarté : " + ec) if ec else "")
+    noms = ", ".join("« %s »" % n for n in obs["noms_suggeres"])
+    return "%s ; arcs : %s ; à arbitrer : %s%s%s" % (
+        r, arcs or "aucun", pts, (" ; écarté : " + ec) if ec else "",
+        (" ; nom suggéré : " + noms) if noms else "")
 
 
 def ecrire_lisezmoi(lignes: List[Tuple[Dict, Dict, List[str]]]) -> None:
     VERDICTS = {"conforme": "conforme", "point-expert": "point d'arbitrage",
                 "limite": "limite"}
-    L = ["# Catalogue de patterns BPMN de la transformation vers DMN", "",
-         "Chaque pattern reconnu (ou non) par l'algorithme de transformation est",
+    L = ["# Catalogue de patrons BPMN de la transformation vers DMN", "",
+         "Chaque patron reconnu (ou non) par l'algorithme de transformation est",
          "illustré par un diagramme BPMN 2.0 minimal, prêt à ouvrir dans Camunda",
          "Modeler ou à déposer dans l'application, accompagné de sa référence",
          "experte (`.gold`) et du DRD attendu (`.attendu.json`). Le DRD produit et",
          "le rapport de chaque exécution sont dans `resultats/`, les figures",
          "(BPMN et DRD) dans `figures/`. Les limites établies et les améliorations",
          "qui en découlent sont détaillées dans `LIMITES-ET-AMELIORATIONS.md`.", "",
-         "Trois familles : **A** les patterns de référence de l'article pivot",
+         "Trois familles : **A** les patrons de l'approche de référence",
          "(Π1 à Π6) tels que la correspondance P1 à P6 les reprend ; **B** les",
          "raffinements et gardes propres à l'algorithme ; **C** les limites",
-         "établies (cas hors définition ou non couverts).", "",
+         "établies (cas hors définition ou non couverts). Depuis la version 1.3.0,",
+         "l'algorithme raffiné lit la donnée déclarée par le processus (C10, resté",
+         "dans la famille C, verdict « conforme ») et suggère un nom pour une",
+         "décision retenue par la seule position (B01, B04, B09).", "",
          "Rejouer :", "", "```",
          "python outils/generer_catalogue_patterns.py    # les diagrammes et attendus",
          "python outils/executer_catalogue.py            # exécution, comparaison, ce tableau",
@@ -187,15 +194,16 @@ def ecrire_lisezmoi(lignes: List[Tuple[Dict, Dict, List[str]]]) -> None:
          "python -m unittest tests.test_catalogue        # vérification figée",
          "```", ""]
     n_ok = sum(1 for _, _, e in lignes if not e)
-    L.append("Exécution : **%d / %d** patterns conformes à l'attendu." % (n_ok, len(lignes)))
+    L.append("Exécution : **%d / %d** patrons conformes à l'attendu." % (n_ok, len(lignes)))
     L.append("")
-    L.append("| Id | Pattern | Éléments BPMN mis en jeu | Ce que produit l'algorithme | Verdict | Enseignement |")
+    L.append("| Id | Patron | Éléments BPMN mis en jeu | Ce que produit l'algorithme "
+             "| Verdict | Enseignement |")
     L.append("|---|---|---|---|---|---|")
     for att, obs, ecarts in lignes:
         verdict = VERDICTS.get(att["verdict_attendu"], att["verdict_attendu"])
         if ecarts:
             verdict += " (écart : %s)" % " ; ".join(ecarts)
-        L.append("| %s | **%s** — %s | %s | %s | %s | %s |" % (
+        L.append("| %s | **%s**. %s | %s | %s | %s | %s |" % (
             att["id"], att["titre"], att["pattern"], att["elements_bpmn"],
             _resume_drd(obs), verdict, att["enseignement"]))
     L.append("")
@@ -209,7 +217,7 @@ def ecrire_lisezmoi(lignes: List[Tuple[Dict, Dict, List[str]]]) -> None:
 
 
 def principal(argv=None) -> int:
-    p = argparse.ArgumentParser(description="exécution du catalogue de patterns")
+    p = argparse.ArgumentParser(description="exécution du catalogue de patrons")
     p.add_argument("--extensions", metavar="NOMS",
                    help="extensions de l'algorithme (« toutes » ou noms séparés "
                         "par des virgules) : variante consignée dans le registre")
@@ -244,7 +252,7 @@ def principal(argv=None) -> int:
             echecs += 1
     if not extensions:
         ecrire_lisezmoi(lignes)
-        print("\n%d / %d patterns conformes à l'attendu ; tableau écrit dans %s"
+        print("\n%d / %d patrons conformes à l'attendu ; tableau écrit dans %s"
               % (len(lignes) - sum(1 for l in lignes if l[2]), len(lignes),
                  os.path.join(DOSSIER, "LISEZ-MOI.md")))
     if registre is not None:

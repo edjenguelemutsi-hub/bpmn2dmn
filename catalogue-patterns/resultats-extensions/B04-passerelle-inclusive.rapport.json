@@ -16,7 +16,7 @@
       "id": "Decision_Tache_2",
       "nom": "Instruire la demande",
       "origine": "Tache_2",
-      "motif": "précède une passerelle exclusive ; indice sémantique : score 0.52 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.76)"
+      "motif": "précède une passerelle exclusive ; indice sémantique : score 0.50 (seuil 0.50), proche de « Preparar el pedido » (non décision, similarité 0.84)"
     }
   ],
   "inputs": [
@@ -43,14 +43,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "suggestions_noms": {
     "Tache_2": "Décider : Contrôles requis"
   },

@@ -10,24 +10,17 @@ where python >nul 2>nul
 if %errorlevel%==0 (
     python cli.py servir %*
     goto :fin
-if not "%errorlevel%"=="0" pause
 )
 where py >nul 2>nul
 if %errorlevel%==0 (
     py cli.py servir %*
     goto :fin
-if not "%errorlevel%"=="0" pause
-)
-if exist Extraction-DMN.exe (
-    Extraction-DMN.exe %*
-    goto :fin
-if not "%errorlevel%"=="0" pause
 )
 echo.
-echo  Python est introuvable sur cet ordinateur et l'executable
-echo  autonome Extraction-DMN.exe n'est pas present dans ce dossier.
-echo  Installez Python (python.org) ou copiez Extraction-DMN.exe ici.
+echo  Python est introuvable sur cet ordinateur.
+echo  Installez Python 3.10 ou plus recent (python.org), puis relancez.
 echo.
 pause
+exit /b 1
 :fin
 if not "%errorlevel%"=="0" pause

@@ -1,19 +1,24 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-cli.py — le transformateur BPMN <-> DMN en ligne de commande.
+cli.py : le transformateur BPMN <-> DMN en ligne de commande.
 
-USAGE (depuis le dossier transformateur/) :
+USAGE (depuis la racine du dépôt bpmn2dmn, le dossier de ce fichier) :
 
   python cli.py transformer <modele.bpmn> [-o sortie.dmn] [-a arbitrages.json]
+                            [--extensions nom1,nom2] [--json rapport.json]
       Chaîne complète : parseur -> Mi -> T -> Mf -> DRD.dmn (+ rapport).
 
   python cli.py inverser <modele.dmn> [-o sortie.bpmn]
       Chemin retour : DRD -> squelette BPMN + arbitrages d'aller-retour.
+      La commande rejoue ensuite T sur le squelette, avec ces arbitrages,
+      et compare au DRD lu : T(T_inv(Mf)) = Mf pour un DRD produit par T
+      (toutes les exigences arrivent sur une décision, aucun nœud isolé) ;
+      sinon elle affiche l'écart et retourne le code 1.
 
   python cli.py valider [chemins .bpmn ...]
-      Valide sur le corpus (références expertes .gold) — même rapport que
-      mon premier prototype, invariants formels en plus.
+      Valide les modèles contre leur référence experte (.gold) : décisions
+      détectées, précision, rappel, invariants.
 
   python cli.py generer <n> [-d dossier] [--graine G]
       Écrit n modèles BPMN de la banque de tests + leur oracle.
@@ -21,7 +26,8 @@ USAGE (depuis le dossier transformateur/) :
   python cli.py campagne <n> [--graine G]
       Campagne massive : n modèles générés, chacun soumis à toute la
       chaîne (invariants, oracle, sérialisation relue, aller-retour
-      T(T_inv(Mf)) = Mf). S'arrête à la première divergence.
+      T(T_inv(Mf)) = Mf sur le DRD que T vient de produire). S'arrête à
+      la première divergence.
 
   python cli.py servir [-p port]
       Lance l'application web interactive (interface graphique).
@@ -36,7 +42,9 @@ USAGE (depuis le dossier transformateur/) :
   python cli.py extensions
       Liste les extensions de l'algorithme (désactivées par défaut) ;
       « transformer » et « valider » les activent avec
-      --extensions nom1,nom2 (ou --extensions toutes).
+      --extensions nom1,nom2 (ou --extensions toutes). La commande
+      rappelle aussi les trois généralisations intégrées à l'algorithme
+      raffiné depuis la version 1.3.0, qui ne sont plus des options.
 
   python cli.py synchroniser <modele.bpmn> <drd-modifie.dmn> [-a arbitrages.json]
                              [-o modele-mis-a-jour.bpmn] [--json rapport.json]
@@ -54,7 +62,6 @@ from __future__ import annotations
 
 import argparse
 import glob as globmod
-import io
 import json
 import os
 import sys
@@ -68,12 +75,12 @@ from bpmn2dmn.transformation import expliquer_drd_vide, transformer
 from bpmn2dmn.serialiseur import serialiser_dmn
 from bpmn2dmn.inverse import parser_dmn, inverser, ErreurDMN
 from bpmn2dmn.generateur import generer
-from bpmn2dmn.extensions import (EXTENSIONS, normaliser_extensions, texte_liste,
-                                 variante)
+from bpmn2dmn.extensions import normaliser_extensions, texte_liste, variante
 from bpmn2dmn.qualification import Arbitrages, VIDE
-from bpmn2dmn.registre import Registre, desactive, texte_synthese
+from bpmn2dmn.rapports import rapport_json
+from bpmn2dmn.registre import (Registre, desactive, empreinte, lire_reference,
+                               texte_synthese)
 from bpmn2dmn import coevolution, semantique
-from bpmn2dmn.registre import empreinte
 from bpmn2dmn.validation import (comparer_a_oracle, equivalents,
                                  mesurer_decisions, verifier_dmn_serialise,
                                  verifier_invariants)
@@ -83,7 +90,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
-# rapports (texte pour la console, dict pour le JSON et l'application)
+# le rapport en texte pour la console (sa forme JSON : bpmn2dmn/rapports.py)
 def rapport_texte(mf, mi=None) -> str:
     L = []
     L.append("-" * 74)
@@ -129,7 +136,7 @@ def rapport_texte(mf, mi=None) -> str:
         L.extend("        " + ligne
                  for ligne in textwrap.wrap(diagnostic, 66))
     if mf.suggestions_noms:
-        L.append("  Noms de décision suggérés (extension noms-suggeres)")
+        L.append("  Noms de décision suggérés (décision retenue par la seule position)")
         for aid, nom in mf.suggestions_noms.items():
             L.append("        %-12s %s" % (aid, nom))
     if mf.logique:
@@ -146,54 +153,6 @@ def rapport_texte(mf, mi=None) -> str:
                         ", ".join("%s (%s)" % (c["variable"], c["type"])
                                   for c in t.get("entrees", []))))
     return "\n".join(L)
-
-
-def rapport_json(mf) -> dict:
-    r = _rapport_json_base(mf)
-    if mf.extensions:
-        r["extensions"] = list(mf.extensions)
-        r["variante"] = variante(mf.extensions)
-    if mf.suggestions_noms:
-        r["suggestions_noms"] = dict(mf.suggestions_noms)
-    if mf.logique:
-        r["logique"] = {did: {"passerelle": l["passerelle"],
-                              "politique": l.get("politique", "UNIQUE"),
-                              "executable": bool(l.get("executable")),
-                              "entrees": [{"variable": c["variable"], "libelle": c["libelle"],
-                                           "type": c["type"], "source": c["source"]}
-                                          for c in l.get("entrees", [])],
-                              "regles": [{"branche": x["branche"], "cellules": x["cellules"],
-                                          "lue": x["lue"], "defaut": x["defaut"],
-                                          "condition": x["condition"]}
-                                         for x in l.get("regles", [])],
-                              "branches": [b["sortie"] for b in l["branches"]]}
-                        for did, l in mf.logique.items()}
-    return r
-
-
-def _rapport_json_base(mf) -> dict:
-    return {
-        "nom": mf.nom,
-        "resume": mf.resume(),
-        "decisions": [{"id": n.id, "nom": n.nom, "origine": n.origine,
-                       "motif": mf.motifs_corroboration.get(n.id, "")}
-                      for n in mf.decisions],
-        "inputs": [{"id": n.id, "nom": n.nom, "pattern": n.pattern}
-                   for n in mf.inputs],
-        "sources": [{"id": n.id, "nom": n.nom, "pattern": n.pattern}
-                    for n in mf.sources],
-        "bkms": [{"id": n.id, "nom": n.nom} for n in mf.bkms],
-        "IR": mf.IR, "KR": mf.KR, "AR": mf.AR,
-        "acyclique": mf.acyclique(),
-        "invariants_violes": verifier_invariants(mf),
-        "a_confirmer": [{"cle": p.cle, "categorie": p.categorie,
-                         "objet": p.objet, "motif": p.motif,
-                         "proposition": p.proposition}
-                        for p in mf.a_confirmer],
-        "ecartes": [{"cle": p.cle, "categorie": p.categorie,
-                     "objet": p.objet, "motif": p.motif}
-                    for p in mf.ecartes],
-    }
 
 
 def _ecrire(chemin: str, contenu: str) -> None:
@@ -297,12 +256,12 @@ def cmd_inverser(args) -> int:
              len(mf.bkms), len(mf.arcs)))
     print(" Squelette BPMN écrit : %s" % sortie)
     print(" Arbitrages d'aller-retour : %s" % chemin_arb)
-    # preuve immédiate : T(T_inv(Mf)) = Mf ?
+    # vérification de l'aller-retour : T(T_inv(Mf)) = Mf
     mi2 = parser_bpmn(bpmn, est_texte=True)
     mf2 = transformer(mi2, Arbitrages.depuis_json(arbitrages))
     ok, ecarts = equivalents(mf, mf2)
     print(" Aller-retour T(T_inv(M)) = M : %s"
-          % ("vérifié" if ok else "échec — " + " ; ".join(ecarts)))
+          % ("vérifié" if ok else "échec : " +" ; ".join(ecarts)))
     return 0 if ok else 1
 
 
@@ -313,7 +272,7 @@ def cmd_valider(args) -> int:
     if not chemins:
         print("Aucun modèle .bpmn trouvé.")
         return 1
-    print("Validation — dérivation BPMN -> DMN (exigences de décision)")
+    print("Validation : dérivation BPMN -> DMN (exigences de décision)")
     try:
         ext = _extensions_demandees(args)
     except ValueError as e:
@@ -338,7 +297,7 @@ def cmd_valider(args) -> int:
                       "serialisation": (t3 - t2) * 1000, "totale": (t3 - t0) * 1000})
         tot["modeles"] += 1
         tot["inv"] += 0 if not verifier_invariants(mf) else 1
-        ref = _lire_gold(c)
+        ref = lire_reference(c)
         if ref is not None:
             m = mesurer_decisions([n.nom for n in mf.decisions], ref)
             tot["vp"] += m["vraies"]
@@ -366,21 +325,13 @@ def cmd_valider(args) -> int:
     return 0
 
 
-def _lire_gold(chemin_bpmn):
-    ref = os.path.splitext(chemin_bpmn)[0] + ".gold"
-    if not os.path.exists(ref):
-        return None
-    with open(ref, encoding="utf-8") as f:
-        return [l.strip() for l in f if l.strip() and not l.startswith("#")]
-
-
 def cmd_generer(args) -> int:
     dossier = args.dossier or "banque"
     os.makedirs(dossier, exist_ok=True)
     for i in range(args.n):
-        seed = args.graine + i
-        bpmn, attendu = generer(seed)
-        base = os.path.join(dossier, "modele-%06d" % seed)
+        graine = args.graine + i
+        bpmn, attendu = generer(graine)
+        base = os.path.join(dossier, "modele-%06d" % graine)
         with open(base + ".bpmn", "w", encoding="utf-8") as f:
             f.write(bpmn)
         with open(base + ".attendu.json", "w", encoding="utf-8") as f:
@@ -402,26 +353,26 @@ def cmd_campagne(args) -> int:
     stats = {"ok": 0, "modeles": 0, "decisions": 0, "arcs": 0, "confirmer": 0}
     depart = time.perf_counter()
     for i in range(n):
-        seed = debut + i
-        bpmn, attendu = generer(seed)
+        graine = debut + i
+        bpmn, attendu = generer(graine)
         # 1. parseur
         mi = parser_bpmn(bpmn, est_texte=True)
         # 2. transformation + invariants
         mf = transformer(mi)
         inv = verifier_invariants(mf)
         if inv:
-            print("Échec graine %d — invariants : %s" % (seed, inv))
+            print("Échec graine %d, invariants : %s" % (graine, inv))
             return 1
         # 3. oracle
         ecarts = comparer_a_oracle(mf, attendu)
         if ecarts:
-            print("Échec graine %d — oracle : %s" % (seed, ecarts))
+            print("Échec graine %d, oracle : %s" % (graine, ecarts))
             return 1
         # 4. sérialisation DMN relue
         dmn = serialiser_dmn(mf)
         problemes = verifier_dmn_serialise(dmn, mf)
         if problemes:
-            print("Échec graine %d — sérialisation : %s" % (seed, problemes))
+            print("Échec graine %d, sérialisation : %s" % (graine, problemes))
             return 1
         # 5. aller-retour complet T(T_inv(Mf)) = Mf
         if mf.decisions:
@@ -430,13 +381,13 @@ def cmd_campagne(args) -> int:
             mf2 = transformer(mi2, Arbitrages.depuis_json(arb))
             ok, ecarts2 = equivalents(mf, mf2)
             if not ok:
-                print("Échec graine %d — aller-retour : %s" % (seed, ecarts2))
+                print("Échec graine %d, aller-retour : %s" % (graine, ecarts2))
                 return 1
         # 6. déterminisme : deux exécutions -> même résultat
         mf_bis = transformer(parser_bpmn(bpmn, est_texte=True))
         ok, _ = equivalents(mf, mf_bis)
         if not ok or serialiser_dmn(mf_bis) != dmn:
-            print("Échec graine %d — non déterministe" % seed)
+            print("Échec graine %d : non déterministe" % graine)
             return 1
         stats["ok"] += 1
         stats["modeles"] += 1
@@ -444,9 +395,9 @@ def cmd_campagne(args) -> int:
         stats["arcs"] += len(mf.arcs)
         stats["confirmer"] += len(mf.a_confirmer)
         if (i + 1) % max(1, n // 20) == 0 or i == n - 1:
-            print("  ... %d / %d modèles vérifiés (graines %d–%d)"
-                  % (i + 1, n, debut, seed))
-    print("Campagne terminée : %d modèles, %d décisions, %d exigences —"
+            print("  ... %d / %d modèles vérifiés (graines %d à %d)"
+                  % (i + 1, n, debut, graine))
+    print("Campagne terminée : %d modèles, %d décisions, %d exigences ;"
           % (stats["modeles"], stats["decisions"], stats["arcs"]))
     print("oracle exact, invariants 8/8, sérialisation relue, aller-retour")
     print("T(T_inv(M)) = M et déterminisme vérifiés sur chaque modèle.")
@@ -481,11 +432,11 @@ def rapport_synchronisation_texte(rapport) -> str:
              % (rapport.resume.get("appliques", 0),
                 len(rapport.changements) - rapport.resume.get("appliques", 0)))
     L.append("  Cohérence T(BPMN mis à jour) = DRD modifié : %s"
-             % ("vérifiée" if rapport.coherent else "écart — " + " ; ".join(rapport.ecarts)))
+             % ("vérifiée" if rapport.coherent else "écart : " +" ; ".join(rapport.ecarts)))
     if rapport.tables_coherentes is not None:
         L.append("  Tables de décision : %s"
                  % ("règles retrouvées depuis les conditions écrites"
-                    if rapport.tables_coherentes else "écart — " + " ; ".join(rapport.ecarts_tables)))
+                    if rapport.tables_coherentes else "écart : " +" ; ".join(rapport.ecarts_tables)))
     return "\n".join(L)
 
 

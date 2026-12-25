@@ -25,20 +25,17 @@
       "cle": "Tache_2",
       "categorie": "candidat",
       "objet": "Traiter la demande",
-      "motif": "tâche utilisateur : rien n'indique qu'une décision y est prise (pas de verbe de décision dans son nom, pas de passerelle de choix à sa suite ; l'indice sémantique ne la juge pas décisionnelle non plus (indice sémantique : score 0.37 (seuil 0.50), proche de « Statuer sur la demande d'agrément » (décision, similarité 0.74))) — est-ce une décision ?",
-      "proposition": ""
+      "motif": "tâche utilisateur : ni verbe de décision dans son nom, ni passerelle de choix à sa suite, mais son libellé est jugé décisionnel (indice sémantique : score 0.60 (seuil 0.50), proche de « Enregistrement de la demande » (non décision, similarité 0.71)). Est-ce une décision ?",
+      "proposition": "décision (indice sémantique)"
     }
   ],
   "ecartes": [],
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

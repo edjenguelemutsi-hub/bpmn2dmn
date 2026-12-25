@@ -1,0 +1,25 @@
+  ... 1500 / 30000 modèles vérifiés (graines 2000000–2001499)
+  ... 3000 / 30000 modèles vérifiés (graines 2000000–2002999)
+  ... 4500 / 30000 modèles vérifiés (graines 2000000–2004499)
+  ... 6000 / 30000 modèles vérifiés (graines 2000000–2005999)
+  ... 7500 / 30000 modèles vérifiés (graines 2000000–2007499)
+  ... 9000 / 30000 modèles vérifiés (graines 2000000–2008999)
+  ... 10500 / 30000 modèles vérifiés (graines 2000000–2010499)
+  ... 12000 / 30000 modèles vérifiés (graines 2000000–2011999)
+  ... 13500 / 30000 modèles vérifiés (graines 2000000–2013499)
+  ... 15000 / 30000 modèles vérifiés (graines 2000000–2014999)
+  ... 16500 / 30000 modèles vérifiés (graines 2000000–2016499)
+  ... 18000 / 30000 modèles vérifiés (graines 2000000–2017999)
+  ... 19500 / 30000 modèles vérifiés (graines 2000000–2019499)
+  ... 21000 / 30000 modèles vérifiés (graines 2000000–2020999)
+  ... 22500 / 30000 modèles vérifiés (graines 2000000–2022499)
+  ... 24000 / 30000 modèles vérifiés (graines 2000000–2023999)
+  ... 25500 / 30000 modèles vérifiés (graines 2000000–2025499)
+  ... 27000 / 30000 modèles vérifiés (graines 2000000–2026999)
+  ... 28500 / 30000 modèles vérifiés (graines 2000000–2028499)
+  ... 30000 / 30000 modèles vérifiés (graines 2000000–2029999)
+==========================================================================
+ CAMPAGNE RÉUSSIE : 30000 modèles, 90228 décisions, 201264 exigences —
+ oracle exact, invariants 8/8, sérialisation relue, aller-retour
+ T(T_inv(M)) = M et déterminisme vérifiés sur CHAQUE modèle.
+==========================================================================

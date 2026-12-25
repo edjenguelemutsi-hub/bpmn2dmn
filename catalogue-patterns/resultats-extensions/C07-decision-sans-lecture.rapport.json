@@ -16,7 +16,7 @@
       "id": "Decision_Tache_2",
       "nom": "Évaluer la demande d'agrément",
       "origine": "Tache_2",
-      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.90 (seuil 0.50), proche de « Évaluer la pertinence de l'offre » (décision, similarité 0.82)"
+      "motif": "verbe décisionnel dans le libellé ; indice sémantique : score 0.93 (seuil 0.50), proche de « Bewertung des Angebots » (décision, similarité 0.81)"
     }
   ],
   "inputs": [],
@@ -32,12 +32,9 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_Mainlev_e_d_une_d_claration_en_douane"
+             name="Mainlevée d'une déclaration en douane"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
+  <decision id="Decision_tache5" name="Vérifier les documents joints">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee9"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_annot12"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_tache18" name="Apprécier la valeur en douane">
+    <extensionElements><bpmn2dmn:trace source="tache18" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee20"/></informationRequirement>
+  </decision>
+  <inputData id="InputData_donnee7" name="Déclaration en détail">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee9" name="Facture commerciale">
+    <extensionElements><bpmn2dmn:trace source="donnee9" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee20" name="Fichier des valeurs">
+    <extensionElements><bpmn2dmn:trace source="donnee20" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_annot12" name="Procédure du circuit de visite en vigueur">
+    <extensionElements><bpmn2dmn:trace source="annot12" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_Mainlev_e_d_une_d_claration_en_douan">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="80" y="40" width="192" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache18" dmnElementRef="Decision_tache18">
+        <dc:Bounds x="352" y="40" width="192" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="108" y="240" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee9" dmnElementRef="InputData_donnee9">
+        <dc:Bounds x="290" y="240" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_annot12" dmnElementRef="KnowledgeSource_annot12">
+        <dc:Bounds x="470" y="238" width="181" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee20" dmnElementRef="InputData_donnee20">
+        <dc:Bounds x="698" y="240" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="176" y="240"/><di:waypoint x="170" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="357" y="240"/><di:waypoint x="176" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="561" y="238"/><di:waypoint x="182" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="765" y="240"/><di:waypoint x="448" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

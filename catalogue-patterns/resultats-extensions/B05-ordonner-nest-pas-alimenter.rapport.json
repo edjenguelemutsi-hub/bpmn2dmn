@@ -16,13 +16,13 @@
       "id": "Decision_Tache_2",
       "nom": "Vérifier la recevabilité de la demande",
       "origine": "Tache_2",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.87 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.80)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.92 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.82)"
     },
     {
       "id": "Decision_Tache_8",
       "nom": "Évaluer le risque de l'opérateur",
       "origine": "Tache_8",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.94 (seuil 0.50), proche de « Valorar el riesgo de la operación » (décision, similarité 0.73)"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.94 (seuil 0.50), proche de « Valorar el riesgo de la operación » (décision, similarité 0.81)"
     }
   ],
   "inputs": [
@@ -58,14 +58,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_2": {
       "passerelle": "Demande recevable ?",

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Banc de performance : chaîne de N décisions liées par objets partagés
-(pire cas du pattern P4 : N-1 arcs décision->décision + atteignabilité)."""
+(pire cas du patron P4 : N-1 arcs décision->décision + atteignabilité)."""
 import os
 import sys
 import time
@@ -35,7 +35,7 @@ mf = transformer(mi)
 t_transfo = time.time() - debut - t_parse
 dmn = serialiser_dmn(mf)
 t_total = time.time() - debut
-print("N=%d : %d décisions, %d arcs — parseur %.2fs, T %.2fs, "
+print("N=%d : %d décisions, %d arcs ; parseur %.2fs, T %.2fs, "
       "total (avec DMN+DI) %.2fs, acyclique=%s"
       % (N, len(mf.decisions), len(mf.arcs), t_parse, t_transfo,
          t_total, mf.acyclique()))

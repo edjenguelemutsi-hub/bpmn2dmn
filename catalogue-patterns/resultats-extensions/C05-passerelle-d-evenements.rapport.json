@@ -25,7 +25,7 @@
       "cle": "Tache_2",
       "categorie": "candidat",
       "objet": "Instruire la demande",
-      "motif": "tâche utilisateur : ni verbe de décision dans son nom, ni passerelle de choix à sa suite, mais son libellé est jugé décisionnel (indice sémantique : score 0.52 (seuil 0.50), proche de « Apprécier le bien-fondé de la demande » (décision, similarité 0.76)) — est-ce une décision ?",
+      "motif": "tâche utilisateur : ni verbe de décision dans son nom, ni passerelle de choix à sa suite, mais son libellé est jugé décisionnel (indice sémantique : score 0.50 (seuil 0.50), proche de « Preparar el pedido » (non décision, similarité 0.84)). Est-ce une décision ?",
       "proposition": "décision (indice sémantique)"
     }
   ],
@@ -33,12 +33,9 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants"
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants"
 }

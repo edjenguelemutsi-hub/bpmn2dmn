@@ -1,7 +1,7 @@
 {
   "id": "A05",
   "titre": "Annotation énonçant une règle",
-  "pattern": "P6 étendu (γ = BKM) : annotation-règle → modèle de connaissance métier (KR)",
+  "pattern": "P6 étendu (γ = BKM) : une annotation-règle donne un modèle de connaissance métier (KR)",
   "elements_bpmn": "textAnnotation, association, userTask, exclusiveGateway",
   "decisions": [
     "Coter le dossier de l'opérateur"

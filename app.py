@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-app.py — l'application web interactive du transformateur BPMN <-> DMN.
+app.py : l'application web interactive du transformateur BPMN <-> DMN.
 
-Serveur bibliothèque standard (http.server) : rien à installer.
+Serveur de la bibliothèque standard (http.server).
 L'interface (ui/index.html) embarque les moteurs de rendu bpmn-js et
 dmn-js (ceux de Camunda Modeler), copiés en local : l'application
 fonctionne hors ligne.
@@ -26,18 +26,23 @@ API :
   POST /api/inverser      {dmn}                -> {ok, bpmn, arbitrages,
                                                    aller_retour, ecarts}
   POST /api/exemple       {}                   -> {ok, bpmn}   (FIMEX)
-  GET  /api/registre                           -> {ok, actif, dossier, nombre,
+  POST /api/miseenpage    {bpmn}               -> {ok, bpmn, ajoutee}
+                          (ajoute un bloc BPMNDI au modèle qui n'en a pas)
+  GET  /api/sante                              -> {ok, python, plateforme}
+  GET  /api/registre                          -> {ok, actif, dossier, nombre,
                                                    dernieres, synthese}
   GET  /registre/registre.csv | registre.xlsx | campagnes.csv  (téléchargement)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import socket
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -48,15 +53,15 @@ from bpmn2dmn.parseur import parser_bpmn, ErreurParseur
 from bpmn2dmn.transformation import expliquer_drd_vide, transformer
 from bpmn2dmn.serialiseur import serialiser_dmn
 from bpmn2dmn.inverse import parser_dmn, inverser, ErreurDMN
+from bpmn2dmn.metamodeles import DECISION, KNOWLEDGE_SOURCE
 from bpmn2dmn.qualification import Arbitrages, VIDE
 from bpmn2dmn.miseenpage import ajouter_di, possede_di
+from bpmn2dmn.rapports import rapport_json
 from bpmn2dmn.registre import Registre, desactive
-from bpmn2dmn.validation import equivalents, verifier_invariants
-from bpmn2dmn import coevolution, semantique
+from bpmn2dmn.validation import equivalents
+from bpmn2dmn import __version__, coevolution, semantique
 
-# en exécutable autonome (PyInstaller), les ressources sont dépliées
-# dans le dossier temporaire sys._MEIPASS
-ICI = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+ICI = os.path.dirname(os.path.abspath(__file__))
 UI = os.path.join(ICI, "ui")
 CHEMIN_FIMEX = os.path.join(ICI, "corpus", "fimex.bpmn")
 
@@ -74,19 +79,11 @@ TYPES_MIME = {".html": "text/html; charset=utf-8",
 REGISTRE = None if desactive() else Registre()
 FICHIERS_REGISTRE = ("registre.csv", "registre.xlsx", "campagnes.csv")
 
-
-from cli import rapport_json
-
-
-def _rapport(mf):
-    return rapport_json(mf)
-
-
 TAILLE_MAX = 20 * 1024 * 1024        # au-delà, le corps est refusé
 
 
 class Requetes(BaseHTTPRequestHandler):
-    server_version = "bpmn2dmn/1.0"
+    server_version = "bpmn2dmn/" + __version__
     timeout = 30            # un client qui n'envoie pas son corps est lâché
 
     # utilitaires
@@ -207,8 +204,7 @@ class Requetes(BaseHTTPRequestHandler):
             else:
                 self.send_error(404)
         except Exception as e:            # jamais de connexion coupée :
-            import traceback              # toute erreur devient un JSON
-            traceback.print_exc()
+            traceback.print_exc()         # toute erreur devient un JSON
             try:
                 self._json(500, {"ok": False,
                                  "erreur": "erreur interne : %s" % e})
@@ -217,7 +213,7 @@ class Requetes(BaseHTTPRequestHandler):
 
     @staticmethod
     def _champ_texte(donnees, cle):
-        """Champ texte obligatoire — refuse proprement tout autre type."""
+        """Champ texte obligatoire : refuse proprement tout autre type."""
         valeur = donnees.get(cle)
         if not isinstance(valeur, str) or not valeur.strip():
             return None
@@ -254,21 +250,17 @@ class Requetes(BaseHTTPRequestHandler):
         except (ValueError, TypeError) as e:
             self._json(422, {"ok": False, "erreur": "extensions : %s" % e})
             return
-        arb = VIDE
-        if donnees.get("arbitrages"):
-            try:
-                if not isinstance(donnees["arbitrages"], dict):
-                    raise TypeError("un objet JSON est attendu")
-                arb = Arbitrages.depuis_json(donnees["arbitrages"])
-            except Exception as e:
-                self._json(422, {"ok": False,
-                                 "erreur": "arbitrages illisibles : %s" % e})
-                return
+        try:
+            arb = self._arbitrages(donnees, prefixe="")
+        except Exception as e:
+            self._json(422, {"ok": False,
+                             "erreur": "arbitrages illisibles : %s" % e})
+            return
         mf = transformer(mi, arb, ext)
         t2 = time.perf_counter()
         dmn = serialiser_dmn(mf)
         t3 = time.perf_counter()
-        rapport = _rapport(mf)
+        rapport = rapport_json(mf)
         rapport["anomalies_source"] = mi.anomalies
         rapport["diagnostic_vide"] = expliquer_drd_vide(mi, mf)
         rapport["experimentation"] = self._consigner(
@@ -285,11 +277,13 @@ class Requetes(BaseHTTPRequestHandler):
         return ext
 
     @staticmethod
-    def _arbitrages(donnees):
+    def _arbitrages(donnees, prefixe="arbitrages : "):
+        """Les arbitrages de la requête (VIDE s'il n'y en a pas) ; `prefixe`
+        ouvre le message d'erreur quand ce n'est pas un objet JSON."""
         if not donnees.get("arbitrages"):
             return VIDE
         if not isinstance(donnees["arbitrages"], dict):
-            raise TypeError("arbitrages : un objet JSON est attendu")
+            raise TypeError(prefixe + "un objet JSON est attendu")
         return Arbitrages.depuis_json(donnees["arbitrages"])
 
     def _api_synchroniser(self, donnees):
@@ -355,17 +349,15 @@ class Requetes(BaseHTTPRequestHandler):
             self._json(422, {"ok": False, "erreur": str(e)})
             return
         bpmn, arbitrages = inverser(mf)
-        # preuve d'aller-retour immédiate
+        # vérification de l'aller-retour : T(T_inv(Mf)) = Mf
         try:
             mf2 = transformer(parser_bpmn(bpmn, est_texte=True),
                               Arbitrages.depuis_json(arbitrages))
             ok_ar, ecarts = equivalents(mf, mf2)
-        except Exception as e:                      # pragma: no cover
+        except Exception as e:
             ok_ar, ecarts = False, [str(e)]
 
-        # rapport détaillé, au même niveau que le sens direct
-        from bpmn2dmn.metamodeles import DECISION
-        ir, kr = set(mf.IR), set(mf.KR)
+        # rapport détaillé de l'inversion
         noms = {n.id: n.nom for n in mf.noeuds.values()}
         rapport = {
             "resume": {"decisions": len(mf.decisions),
@@ -390,7 +382,7 @@ class Requetes(BaseHTTPRequestHandler):
                           and mf.noeuds[v].type == DECISION],
             "annotations": [{"nom": n.nom,
                              "genre": "Source de connaissance (KS)"
-                             if n.type == "KnowledgeSource"
+                             if n.type == KNOWLEDGE_SOURCE
                              else "Modèle de connaissance métier (BKM)",
                              "cibles": [noms[v] for u, v in mf.arcs
                                         if u == n.id]}
@@ -407,37 +399,28 @@ class Requetes(BaseHTTPRequestHandler):
                          "resume": rapport["resume"]})
 
     def _api_exemple(self):
-        chemins = [CHEMIN_FIMEX,
-                   os.path.join(ICI, "..", "sources-figures",
-                                "rendu-bpmn-js", "fimex.bpmn")]
-        for c in chemins:
-            if os.path.isfile(c):
-                with open(c, encoding="utf-8") as f:
-                    self._json(200, {"ok": True, "bpmn": f.read()})
-                return
+        if os.path.isfile(CHEMIN_FIMEX):
+            with open(CHEMIN_FIMEX, encoding="utf-8") as f:
+                self._json(200, {"ok": True, "bpmn": f.read()})
+            return
         self._json(404, {"ok": False, "erreur": "exemple FIMEX introuvable"})
 
 
 def _ip_locale() -> str:
     """Adresse IP de la machine sur le réseau local (au mieux)."""
     try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("10.255.255.255", 1))          # aucune donnée n'est émise
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
-    except Exception:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))      # aucune donnée n'est émise
+            return s.getsockname()[0]
+    except OSError:
         return "127.0.0.1"
 
 
 class Serveur(ThreadingHTTPServer):
-    """Serveur qui refuse de partager son port : sous Windows, la
-    réutilisation d'adresse laisserait deux instances écouter le même
-    port, la seconde ne recevant jamais rien. Sous macOS et Linux, au
-    contraire, la réutilisation est nécessaire : sans elle, relancer
-    l'application dans la minute qui suit son arrêt échoue (« port déjà
-    utilisé ») alors que le port n'est plus qu'en attente de fermeture ;
-    deux instances actives restent impossibles sur ces systèmes."""
+    """Un seul serveur par port : la réutilisation d'adresse est interdite
+    sous Windows (deux instances écouteraient le même port) et nécessaire
+    sous macOS et Linux pour relancer l'application aussitôt après son
+    arrêt."""
     allow_reuse_address = os.name != "nt"
     request_queue_size = 128
 
@@ -467,10 +450,6 @@ def servir(port: int = 8765, ouvrir: bool = True,
         print("Impossible d'écouter sur le port %d : %s" % (port, e))
         print("Le port est sans doute déjà utilisé (autre instance de "
               "l'application ?) ; relancez avec --port <autre numéro>.")
-        if getattr(sys, "frozen", False):
-            # lancé par double-clic : laisser lire le message avant que
-            # la fenêtre ne se ferme
-            input("Appuyez sur Entrée pour fermer.")
         return 1
     # adresse numérique plutôt que « localhost » : sur macOS, ce nom désigne
     # d'abord l'adresse IPv6 ::1, sur laquelle le serveur n'écoute pas
@@ -499,8 +478,7 @@ def servir(port: int = 8765, ouvrir: bool = True,
 
 
 def principal(argv=None) -> int:
-    import argparse
-    p = argparse.ArgumentParser(
+    p =argparse.ArgumentParser(
         description="Extraction de modèle DMN à partir de modèle BPMN "
                     "(application web locale)")
     p.add_argument("-p", "--port", type=int, default=8765)

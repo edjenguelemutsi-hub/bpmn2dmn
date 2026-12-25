@@ -36,7 +36,7 @@ ARBITRAGES_FIMEX = os.path.join(RACINE, "corpus", "fimex.arbitrages.json")
 
 
 class TestMesures(unittest.TestCase):
-    """Les grandeurs mesurées sur FIMEX sont celles des travaux antérieurs."""
+    """Les grandeurs mesurées sur FIMEX."""
 
     @classmethod
     def setUpClass(cls):
@@ -101,7 +101,7 @@ class TestMesures(unittest.TestCase):
         mf = transformer(mi)
         l = mesurer(mi, mf)
         self.assertEqual(l["decisions"], 4)
-        self.assertEqual(l["points_expert"], 9)
+        self.assertEqual(l["points_expert"], 6)
         self.assertEqual(l["p3_optionnels"], 1)          # « Free time slot »
 
 

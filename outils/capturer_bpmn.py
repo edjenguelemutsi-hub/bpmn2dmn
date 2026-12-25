@@ -7,9 +7,10 @@ import os
 import subprocess
 import sys
 
+from navigateur import EDGE          # outils/navigateur.py
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 fichier = sys.argv[1]
 capture = os.path.abspath(sys.argv[2])
@@ -38,4 +39,5 @@ subprocess.run([EDGE, "--headless=new", "--disable-gpu",
                 "--window-size=1600,1000", "--virtual-time-budget=12000",
                 "--screenshot=" + capture, chemin_page],
                capture_output=True)
+os.remove(chemin_page)
 print("capture :", capture)

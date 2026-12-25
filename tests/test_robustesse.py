@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Cas limites relevés lors des essais de l'application : lexique par mots
+Cas limites de l'application : lexique par mots
 entiers, lecture stricte des arbitrages, mise en page d'un processus à
 boucles, refus des requêtes mal formées par le serveur.
 

@@ -7,9 +7,9 @@
              id="Definitions_Corroboration_par_le_lexique"
              name="Corroboration par le lexique"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_2" name="Évaluer le niveau de risque de l'opérateur">
-    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.94 (seuil 0.50), proche de « Assess the risk level of the transaction » (décision, similarité 0.72)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="verbe décisionnel dans le libellé ; indice sémantique : score 0.95 (seuil 0.50), proche de « Évaluer le risque du client » (décision, similarité 0.81)"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_4"/></informationRequirement>
     <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_6"/></informationRequirement>
   </decision>

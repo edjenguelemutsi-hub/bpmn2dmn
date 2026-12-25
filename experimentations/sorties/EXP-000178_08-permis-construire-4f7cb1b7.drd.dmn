@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_Instruction_d_un_permis_de_construire"
+             name="Instruction d'un permis de construire"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.2.1">
+  <decision id="Decision_tache5" name="Vérifier la complétude des pièces">
+    <extensionElements><bpmn2dmn:trace source="tache5" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee7"/></informationRequirement>
+  </decision>
+  <decision id="Decision_tache14" name="Examiner la conformité au plan d'urbanisme">
+    <extensionElements><bpmn2dmn:trace source="tache14" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee16"/></informationRequirement>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_donnee18"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_annot23"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_tache25" name="Statuer sur la délivrance du permis">
+    <extensionElements><bpmn2dmn:trace source="tache25" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_tache14"/></informationRequirement>
+  </decision>
+  <inputData id="InputData_donnee7" name="Dossier de demande">
+    <extensionElements><bpmn2dmn:trace source="donnee7" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee16" name="Plans architecturaux">
+    <extensionElements><bpmn2dmn:trace source="donnee16" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_donnee18" name="Plan d'occupation des sols">
+    <extensionElements><bpmn2dmn:trace source="donnee18" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_annot23" name="Norme d'urbanisme et servitudes applicables">
+    <extensionElements><bpmn2dmn:trace source="annot23" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_Instruction_d_un_permis_de_construir">
+      <dmndi:DMNShape id="s_Decision_tache5" dmnElementRef="Decision_tache5">
+        <dc:Bounds x="90" y="230" width="202" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache14" dmnElementRef="Decision_tache14">
+        <dc:Bounds x="383" y="230" width="223" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_tache25" dmnElementRef="Decision_tache25">
+        <dc:Bounds x="392" y="40" width="206" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee7" dmnElementRef="InputData_donnee7">
+        <dc:Bounds x="124" y="430" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee16" dmnElementRef="InputData_donnee16">
+        <dc:Bounds x="426" y="430" width="135" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_donnee18" dmnElementRef="InputData_donnee18">
+        <dc:Bounds x="608" y="430" width="140" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_annot23" dmnElementRef="KnowledgeSource_annot23">
+        <dc:Bounds x="794" y="428" width="186" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="192" y="430"/><di:waypoint x="192" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="494" y="430"/><di:waypoint x="488" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="678" y="430"/><di:waypoint x="494" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="887" y="428"/><di:waypoint x="500" y="310"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="494" y="230"/><di:waypoint x="494" y="120"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

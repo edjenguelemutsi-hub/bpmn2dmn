@@ -1,7 +1,7 @@
 {
   "id": "A04",
   "titre": "Annotation d'autorité",
-  "pattern": "Π2 / P6 (γ = KS) : annotation réglementaire → source de connaissance (AR)",
+  "pattern": "Π2 / P6 (γ = KS) : une annotation réglementaire donne une source de connaissance (AR)",
   "elements_bpmn": "textAnnotation, association, userTask, exclusiveGateway",
   "decisions": [
     "Vérifier la recevabilité de la demande"

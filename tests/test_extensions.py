@@ -2,10 +2,11 @@
 """
 Tests des extensions de l'algorithme (bpmn2dmn/extensions.py) : chacune
 sur un petit modèle construit pour elle, et la garantie que, sans
-extension, l'algorithme de référence produit exactement les sorties
-figées (corpus, jeux, FIMEX, BPCO).
+extension, l'algorithme raffiné produit exactement les sorties
+figées (FIMEX, BPCO, un jeu simple). Les trois généralisations intégrées
+à l'algorithme raffiné depuis la version 1.3.0 (événements conditionnels,
+données du processus, noms suggérés) sont vérifiées sans extension.
 """
-import glob
 import hashlib
 import json
 import os
@@ -22,8 +23,8 @@ from bpmn2dmn.transformation import transformer, _variables_condition
 from bpmn2dmn.serialiseur import serialiser_dmn
 from bpmn2dmn.inverse import inverser, parser_dmn
 from bpmn2dmn.qualification import Arbitrages, indice_gouvernance
-from bpmn2dmn.extensions import (EXTENSIONS, TOUTES, normaliser_extensions,
-                                 variante)
+from bpmn2dmn.extensions import (EXTENSIONS, INTEGREES, TOUTES,
+                                 normaliser_extensions, variante)
 from bpmn2dmn import semantique
 
 # sans le modèle de langue (non versionné), l'indice sémantique est écarté
@@ -31,19 +32,24 @@ DISPONIBLES = TOUTES if semantique.disponible() else TOUTES - {"indice-semantiqu
 from bpmn2dmn.validation import (equivalents, verifier_dmn_serialise,
                                  verifier_invariants)
 
-# empreintes des sorties de référence : relevées le 8 septembre 2026 avant
-# l'introduction des extensions, puis re-relevées le 9 novembre 2026 au
-# passage aux identifiants stables et à la trace de la version 1.2 (le texte
-# DMN change, pas le DRD : tests/test_v4.py vérifie l'équivalence des sommets,
-# des arcs et des points experts avec les sorties publiées de la version 1.0).
+# Empreintes des sorties de l'algorithme sans extension : texte DMN,
+# sommets, arcs, points soumis à l'expert et éléments écartés. Le DRD et
+# le texte DMN sont ceux des versions 1.2.1 et 1.3.0 ; les empreintes ont
+# été recalculées pour deux textes de points soumis à l'expert, les seuls
+# qui aient changé : la ponctuation de la question posée pour un candidat
+# sans indice (« Est-ce une décision ? ») et le motif d'une annotation
+# proposée comme modèle de connaissance métier (« elle énonce une règle,
+# dont la logique reste à écrire » ; FIMEX et 01-credit-bancaire).
+# En version 1.3.1, celles de COPD et de 01-credit-bancaire ont été
+# recalculées pour leur seul bloc DMNDI (nouvelle disposition du DRD).
 # L'algorithme sans extension doit les redonner à l'identique.
 EMPREINTES_REFERENCE = {
     "corpus/fimex.bpmn":
-        "36e3c188455bcba5dc5fc39129e40120aa6f8bbcf8b4302a090c79fe388b51fb",
+        "c7292a316e0057757a3022e5cf8959d41b56e26d58449cb35ed2a82b419db732",
     "corpus/copd.bpmn":
-        "486774ee4fdc6ba27f10fc6eb2eb86ca2140c3a81ed0164964f212346d39bb15",
+        "d4ab7a78145030ce4d76ca3373583740d8394aa107699b5192fd2ec89449a1fa",
     "jeux-test-camunda/01-credit-bancaire.bpmn":
-        "e1b80e3f31e11005ec888c2bee519763ad5dd3ad4571c0e9807d07e9ddf90629",
+        "dc576b9b2aaf820ad51a153c799f5c3390f8fcff4fb327323983bde1b4d0680f",
 }
 
 
@@ -77,13 +83,23 @@ def _empreinte(mf) -> str:
 
 
 class TestRegistreDesExtensions(unittest.TestCase):
-    def test_huit_extensions_nommees(self):
-        self.assertEqual(len(EXTENSIONS), 8)
+    def test_cinq_extensions_nommees(self):
+        self.assertEqual(len(EXTENSIONS), 5)
         for nom in EXTENSIONS:
             self.assertRegex(nom, r"^[a-z-]+$")
-        self.assertEqual(normaliser_extensions("logique, noms-suggeres"),
-                         frozenset({"logique", "noms-suggeres"}))
+        self.assertEqual(normaliser_extensions("logique, roles-gouvernants"),
+                         frozenset({"logique", "roles-gouvernants"}))
         self.assertEqual(normaliser_extensions("toutes"), TOUTES)
+        self.assertEqual(len(TOUTES), 5)
+        # les trois généralisations intégrées à l'algorithme raffiné ne sont
+        # plus des extensions : les nommer donne un message qui le dit
+        self.assertEqual(list(INTEGREES), ["evenements-conditionnels",
+                                           "donnees-processus", "noms-suggeres"])
+        self.assertFalse(set(INTEGREES) & TOUTES)
+        for nom in INTEGREES:
+            with self.assertRaisesRegex(ValueError, "intégrée à l'algorithme raffiné "
+                                                    "depuis la version 1.3.0"):
+                normaliser_extensions("logique," + nom)
         self.assertEqual(normaliser_extensions(None), frozenset())
         self.assertEqual(normaliser_extensions("logique+conditions-passerelle"),
                          frozenset({"logique", "conditions-passerelle"}))
@@ -107,6 +123,7 @@ class TestSansExtensionReference(unittest.TestCase):
         from cli import rapport_json
         mf = transformer(parser_bpmn(os.path.join(RACINE, "corpus", "fimex.bpmn")))
         r = rapport_json(mf)
+        # les passerelles de FIMEX n'ont pas de libellé : aucun nom suggéré
         for cle in ("extensions", "variante", "suggestions_noms", "logique"):
             self.assertNotIn(cle, r)
 
@@ -215,6 +232,8 @@ class TestConditionsPasserelle(unittest.TestCase):
 
 
 class TestEvenementsConditionnelsEtDonneesProcessus(unittest.TestCase):
+    """Deux généralisations de l'algorithme raffiné (sans extension)."""
+
     CONDITIONNEL = _bpmn(
         '<bpmn:startEvent id="s"/>'
         '<bpmn:intermediateCatchEvent id="ev" name="Seuil atteint">'
@@ -231,10 +250,12 @@ class TestEvenementsConditionnelsEtDonneesProcessus(unittest.TestCase):
     def test_conditionnel_porteur_minuterie_et_erreur_non(self):
         mi = parser_bpmn(self.CONDITIONNEL, est_texte=True)
         self.assertEqual(mi.definitions_evenements["ev"], ["conditionalEventDefinition"])
-        self.assertEqual(transformer(mi).inputs, [])
-        mf = transformer(mi, extensions={"evenements-conditionnels"})
+        mf = transformer(mi)
+        # l'événement conditionnel alimente la décision (P3) ; la frontière
+        # d'erreur et la minuterie n'apportent aucune donnée
         self.assertEqual([n.nom for n in mf.inputs], ["Seuil atteint"])
         self.assertEqual(mf.inputs[0].pattern, "P3")
+        self.assertEqual(mf.extensions, ())
         self.assertFalse(mi.noeuds["ev"].porteur_donnees)   # le Mi lu reste intact
 
     def test_donnees_du_processus(self):
@@ -252,10 +273,10 @@ class TestEvenementsConditionnelsEtDonneesProcessus(unittest.TestCase):
         self.assertEqual(mi.donnees_processus, {"di": "Demande d'agrément"})
         self.assertEqual(mi.flux_donnees_ecartes, [("di", "t")])
         self.assertEqual(len(mi.anomalies), 1)
-        self.assertEqual(transformer(mi).inputs, [])
-        mf = transformer(mi, extensions={"donnees-processus"})
+        mf = transformer(mi)
         self.assertEqual([n.nom for n in mf.inputs], ["Demande d'agrément"])
         self.assertEqual(mf.inputs[0].pattern, "P2")
+        self.assertEqual(mf.extensions, ())
         self.assertNotIn("di", mi.donnees)                # copie, Mi intact
 
 
@@ -299,11 +320,11 @@ class TestNomsSuggeresEtLogique(unittest.TestCase):
 
     def test_nom_suggere(self):
         mi = parser_bpmn(self.MODELE, est_texte=True)
-        mf = transformer(mi, extensions={"noms-suggeres"})
+        mf = transformer(mi)                                # algorithme raffiné
         self.assertEqual(mf.suggestions_noms, {"t": "Décider si dossier complet"})
         self.assertEqual(mf.decisions[0].nom, "Instruire le dossier")   # delta intact
-        mf = transformer(mi, Arbitrages.depuis_json({"renommages": {"t": "X"}}),
-                         {"noms-suggeres"})
+        self.assertEqual(mf.extensions, ())
+        mf = transformer(mi, Arbitrages.depuis_json({"renommages": {"t": "X"}}))
         self.assertEqual(mf.suggestions_noms, {})
 
     def test_table_de_decision_squelette(self):
@@ -321,7 +342,7 @@ class TestNomsSuggeresEtLogique(unittest.TestCase):
         self.assertIsNotNone(table)
         self.assertEqual(len(table.findall("%srule" % ns)), 2)
         # deux colonnes : l'exigence d'information et la variable « complet »
-        # lue dans la condition du flux (version 1.2 : cellules FEEL)
+        # lue dans la condition du flux (cellules FEEL)
         self.assertEqual(len(table.findall("%sinput" % ns)), 2)
         self.assertIn("<text>true</text>", dmn)
         # le DRD est inchangé : mêmes sommets et arcs que la référence,
@@ -334,6 +355,12 @@ class TestNomsSuggeresEtLogique(unittest.TestCase):
         bpmn2, arb = inverser(mf)
         mf2 = transformer(parser_bpmn(bpmn2, est_texte=True), Arbitrages.depuis_json(arb))
         self.assertTrue(equivalents(mf, mf2)[0])
+        # un libellé de branche qui contient une virgule reste entier dans
+        # la liste des valeurs de sortie
+        for regle, libelle in zip(mf.logique["Decision_t"]["regles"],
+                                  ("refus, motivé", "refus, simple")):
+            regle["branche"] = libelle
+        self.assertIn('<text>"refus, motivé","refus, simple"</text>', serialiser_dmn(mf))
 
     def test_xsd_si_lxml(self):
         try:
@@ -372,9 +399,18 @@ class TestIntegration(unittest.TestCase):
             code = cli.principal(["transformer", chemin, "-o", sortie,
                                   "--extensions", "inconnue", "--sans-registre"])
         self.assertEqual(code, 1)
+        # une ancienne commande qui nomme une extension intégrée à la base
+        with redirect_stdout(io.StringIO()) as tampon:
+            code = cli.principal(["transformer", chemin, "-o", sortie,
+                                  "--extensions", "logique,noms-suggeres",
+                                  "--sans-registre"])
+        self.assertEqual(code, 1)
+        self.assertIn("noms-suggeres : intégrée à l'algorithme raffiné depuis la "
+                      "version 1.3.0", tampon.getvalue())
         with redirect_stdout(io.StringIO()) as tampon:
             self.assertEqual(cli.principal(["extensions"]), 0)
         self.assertIn("logique", tampon.getvalue())
+        self.assertIn("Intégrées à l'algorithme raffiné", tampon.getvalue())
 
     def test_application_web(self):
         import json as js
@@ -403,17 +439,22 @@ class TestIntegration(unittest.TestCase):
                 except urllib.error.HTTPError as e:
                     return e.code, js.loads(e.read().decode("utf-8"))
             statut, d = post({"bpmn": TestNomsSuggeresEtLogique.MODELE,
-                              "extensions": ["noms-suggeres", "logique"]})
+                              "extensions": ["logique"]})
             self.assertEqual(statut, 200)
-            self.assertEqual(d["rapport"]["variante"], "extensions:logique+noms-suggeres")
-            self.assertIn("t", d["rapport"]["suggestions_noms"])
+            self.assertEqual(d["rapport"]["variante"], "extensions:logique")
+            self.assertIn("t", d["rapport"]["suggestions_noms"])   # algorithme raffiné
             self.assertIn("decisionTable", d["dmn"])
             self.assertTrue(d["rapport"]["experimentation"]["experience"].startswith("EXP-"))
             statut, d = post({"bpmn": TestNomsSuggeresEtLogique.MODELE,
                               "extensions": ["inconnue"]})
             self.assertEqual(statut, 422)
+            statut, d = post({"bpmn": TestNomsSuggeresEtLogique.MODELE,
+                              "extensions": ["noms-suggeres", "logique"]})
+            self.assertEqual(statut, 422)
+            self.assertIn("intégrée à l'algorithme raffiné depuis la version 1.3.0",
+                          d["erreur"])
             with ouvreur.open("http://127.0.0.1:%d/api/extensions" % port, timeout=30) as r:
-                self.assertEqual(len(js.loads(r.read().decode("utf-8"))["extensions"]), 8)
+                self.assertEqual(len(js.loads(r.read().decode("utf-8"))["extensions"]), 5)
         finally:
             serveur.shutdown()
             serveur.server_close()

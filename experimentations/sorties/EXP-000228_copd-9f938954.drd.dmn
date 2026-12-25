@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:bpmn2dmn="https://github.com/edjenguelemutsi-hub/bpmn2dmn/trace"
+             id="Definitions_Diagnostic_et_traitement_de_la_BPCO"
+             name="Diagnostic et traitement de la BPCO"
+             namespace="http://bpmn2dmn/genere"
+             exporter="bpmn2dmn" exporterVersion="1.3.1">
+  <decision id="Decision_t_eval_request" name="Evaluate request">
+    <extensionElements><bpmn2dmn:trace source="t_eval_request" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_ev_request"/></informationRequirement>
+  </decision>
+  <decision id="Decision_t_eval_hosp" name="Evaluate hospitalization">
+    <extensionElements><bpmn2dmn:trace source="t_eval_hosp" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_t_eval_request"/></informationRequirement>
+    <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_an_hosp"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_t_plan_exam" name="Plan an examination">
+    <extensionElements><bpmn2dmn:trace source="t_plan_exam" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_ev_slot"/></informationRequirement>
+    <authorityRequirement id="ar2"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_an_stage"/></authorityRequirement>
+  </decision>
+  <decision id="Decision_t_working_diag" name="Make working diagnosis">
+    <extensionElements><bpmn2dmn:trace source="t_working_diag" pattern="P1" motif="verbe décisionnel dans le libellé"/></extensionElements>
+    <informationRequirement id="ir4"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_do_anamnesis"/></informationRequirement>
+    <informationRequirement id="ir5"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_ds_ehr2"/></informationRequirement>
+    <authorityRequirement id="ar3"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_an_symptoms"/></authorityRequirement>
+  </decision>
+  <inputData id="InputData_ev_request" name="Patient Request">
+    <extensionElements><bpmn2dmn:trace source="ev_request" pattern="P3"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_ev_slot" name="Free time slot (optionnel)">
+    <extensionElements><bpmn2dmn:trace source="ev_slot" pattern="P3"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_do_anamnesis" name="Anamnesis report">
+    <extensionElements><bpmn2dmn:trace source="do_anamnesis" pattern="P2"/></extensionElements>
+  </inputData>
+  <inputData id="InputData_ds_ehr2" name="EHR">
+    <extensionElements><bpmn2dmn:trace source="ds_ehr2" pattern="P2"/></extensionElements>
+  </inputData>
+  <knowledgeSource id="KnowledgeSource_an_hosp" name="Hospitalize if: symptoms are acute, sensory disturbances, new cardiac arrhythmia, no response to treatment">
+    <extensionElements><bpmn2dmn:trace source="an_hosp" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <knowledgeSource id="KnowledgeSource_an_stage" name="Consider patient conditions (and COPD stage)">
+    <extensionElements><bpmn2dmn:trace source="an_stage" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <knowledgeSource id="KnowledgeSource_an_symptoms" name="Consider the following symptoms: chronic cough, phlegm and breath shortage">
+    <extensionElements><bpmn2dmn:trace source="an_symptoms" pattern="P6"/></extensionElements>
+  </knowledgeSource>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DRD_Diagnostic_et_traitement_de_la_BPCO">
+      <dmndi:DMNShape id="s_Decision_t_eval_request" dmnElementRef="Decision_t_eval_request">
+        <dc:Bounds x="40" y="232" width="180" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_ev_request" dmnElementRef="InputData_ev_request">
+        <dc:Bounds x="62" y="420" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t_eval_hosp" dmnElementRef="Decision_t_eval_hosp">
+        <dc:Bounds x="40" y="46" width="180" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_an_hosp" dmnElementRef="KnowledgeSource_an_hosp">
+        <dc:Bounds x="280" y="40" width="230" height="92"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t_plan_exam" dmnElementRef="Decision_t_plan_exam">
+        <dc:Bounds x="310" y="232" width="180" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_an_stage" dmnElementRef="KnowledgeSource_an_stage">
+        <dc:Bounds x="550" y="240" width="188" height="63"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_ev_slot" dmnElementRef="InputData_ev_slot">
+        <dc:Bounds x="330" y="412" width="140" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_Decision_t_working_diag" dmnElementRef="Decision_t_working_diag">
+        <dc:Bounds x="828" y="232" width="180" height="80"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_KnowledgeSource_an_symptoms" dmnElementRef="KnowledgeSource_an_symptoms">
+        <dc:Bounds x="1068" y="234" width="230" height="76"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_do_anamnesis" dmnElementRef="InputData_do_anamnesis">
+        <dc:Bounds x="758" y="420" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="s_InputData_ds_ehr2" dmnElementRef="InputData_ds_ehr2">
+        <dc:Bounds x="943" y="420" width="135" height="45"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="e_ir1" dmnElementRef="ir1">
+        <di:waypoint x="130" y="420"/><di:waypoint x="130" y="312"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir2" dmnElementRef="ir2">
+        <di:waypoint x="130" y="232"/><di:waypoint x="130" y="126"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar1" dmnElementRef="ar1">
+        <di:waypoint x="280" y="86"/><di:waypoint x="220" y="86"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir3" dmnElementRef="ir3">
+        <di:waypoint x="400" y="412"/><di:waypoint x="400" y="312"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar2" dmnElementRef="ar2">
+        <di:waypoint x="550" y="272"/><di:waypoint x="490" y="272"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir4" dmnElementRef="ir4">
+        <di:waypoint x="869" y="420"/><di:waypoint x="860" y="312"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ir5" dmnElementRef="ir5">
+        <di:waypoint x="967" y="420"/><di:waypoint x="976" y="312"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="e_ar3" dmnElementRef="ar3">
+        <di:waypoint x="1068" y="272"/><di:waypoint x="1008" y="272"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

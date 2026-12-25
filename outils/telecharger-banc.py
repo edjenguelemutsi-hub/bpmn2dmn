@@ -79,22 +79,23 @@ def principal():
     dossier = os.path.join(SOURCES, "miwg")
     if not os.path.isdir(dossier):
         os.makedirs(dossier)
-        r = requests.get("https://api.github.com/repos/bpmn-miwg/bpmn-miwg-test-suite/git/trees/master?recursive=1",
-                         timeout=120)
+        r = requests.get("https://api.github.com/repos/bpmn-miwg/bpmn-miwg-test-suite"
+                         "/git/trees/master?recursive=1", timeout=120)
         r.raise_for_status()
         n = 0
         for x in r.json()["tree"]:
             p = x["path"]
             if p.startswith("Reference/") and p.endswith(".bpmn"):
-                rr = requests.get("https://raw.githubusercontent.com/bpmn-miwg/bpmn-miwg-test-suite/master/" + p,
-                                  timeout=120)
+                rr = requests.get("https://raw.githubusercontent.com/bpmn-miwg"
+                                  "/bpmn-miwg-test-suite/master/" + p, timeout=120)
                 rr.raise_for_status()
                 with open(os.path.join(dossier, os.path.basename(p)), "wb") as f:
                     f.write(rr.content)
                 n += 1
         with open(os.path.join(dossier, "SOURCE.txt"), "w", encoding="utf-8") as f:
             f.write("https://github.com/bpmn-miwg/bpmn-miwg-test-suite (dossier Reference)\n"
-                    "Modèles de référence du BPMN Model Interchange Working Group de l'OMG ; %d fichiers.\n" % n)
+                    "Modèles de référence du BPMN Model Interchange Working Group de l'OMG ; "
+                    "%d fichiers.\n" % n)
         print(n, "modèles MIWG")
     else:
         print("déjà présent :", dossier)

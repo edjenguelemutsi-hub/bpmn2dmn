@@ -9,10 +9,11 @@ détection de l'outil (type de la définition de référence ET prédicat de
 corroboration kappa) à des détecteurs réduits à un seul critère :
 
   type seul        tâche utilisateur, tâche de règle métier ou
-                   sous-processus replié (l'ensemble DA de l'équation 3.2) ;
-  position seule   toute activité suivie d'une passerelle exclusive ou
-                   inclusive (indice de position de kappa), quel que soit
-                   son type ;
+                   sous-processus replié (l'ensemble DA) ;
+  position seule   toute activité immédiatement suivie d'une passerelle
+                   exclusive ou inclusive de branchement (au moins deux
+                   flux sortants ; indice de position de kappa), quel que
+                   soit son type ;
   lexique seul     toute activité dont le libellé contient un verbe du
                    lexique Λ (indice lexical de kappa), quel que soit son
                    type ;
@@ -27,7 +28,7 @@ pas construits pour la banque de tests (FIMEX, BPCO) et sur les
 dix-huit autres.
 
 Second volet : les arcs. Le seul DRD de référence disponible sous forme de
-fichier est `corpus/fimex-drd-reference.dmn` (chapitres 2 et 3). Les
+fichier est `corpus/fimex-drd-reference.dmn` (chapitres 3 et 4). Les
 arcs produits par l'outil sur FIMEX, avant et après arbitrage, y sont
 comparés par (type, libellé) de leurs deux extrémités ; avant arbitrage,
 les trois renommages du fichier d'arbitrages sont appliqués aux seules
@@ -35,9 +36,9 @@ décisions, pour ne noter que la structure. La notation est donnée deux
 fois : libellés stricts, puis libellés alignés pour la source et le BKM
 dont la référence abrège le texte d'annotation (table ALIGNEMENT_FIMEX,
 imprimée avec la sortie). Le DRD publié de la BPCO n'existe qu'en
-figure : il n'est pas noté.
-
-Sortie figée : essais/base-reference-2026-09-17.txt
+figure : ses treize arcs sont relevés et comparés à la main (mémoire,
+chapitre 4), avec les arbitrages de corpus/copd.arbitrages.json ; ce
+script ne les note pas.
 
 Aucune ligne n'est ajoutée au registre des expérimentations.
 
@@ -101,7 +102,7 @@ def lire_gold(chemin_bpmn):
 
 
 def pourcent(n, d):
-    return "%5.1f %%" % (100.0 * n / d) if d else "   —   "
+    return "%5.1f %%" % (100.0 * n / d) if d else "   -   "
 
 
 def corpus():
@@ -112,7 +113,7 @@ def corpus():
 
 
 def volet_decisions(chemins):
-    print("1. DÉTECTION DES DÉCISIONS — bases de référence naïves")
+    print("1. DÉTECTION DES DÉCISIONS : bases de référence naïves")
     print("=" * 72)
     groupes = {"corpus (20 modèles)": lambda c: True,
                "FIMEX + BPCO (non construits)":
@@ -203,7 +204,7 @@ def noter(produits, reference, titre):
 
 
 def volet_arcs():
-    print("2. ARCS DU DRD — FIMEX contre corpus/fimex-drd-reference.dmn")
+    print("2. ARCS DU DRD : FIMEX contre corpus/fimex-drd-reference.dmn")
     print("=" * 72)
     mi = parser_bpmn(os.path.join(RACINE, "corpus", "fimex.bpmn"))
     ref = parser_dmn(os.path.join(RACINE, "corpus",
@@ -232,7 +233,8 @@ def volet_arcs():
           "après arbitrage")
     print()
     print("BPCO : le DRD publié par Bazhenova et al. n'existe qu'en figure ; "
-          "ses arcs ne sont pas notés.")
+          "ses treize arcs sont relevés et comparés à la main (mémoire, "
+          "chapitre 4) ; ce script ne les note pas.")
 
 
 def principal():
@@ -240,7 +242,7 @@ def principal():
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
-    print("Bases de référence — bpmn2dmn %s — outils/base-reference.py"
+    print("Bases de référence, bpmn2dmn %s (outils/base-reference.py)"
           % __version__)
     print()
     volet_decisions(corpus())

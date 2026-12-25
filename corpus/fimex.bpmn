@@ -33,8 +33,8 @@
                   exporter="Camunda Modeler" exporterVersion="5.x">
 
   <bpmn:collaboration id="Collaboration_FIMEX">
-    <bpmn:participant id="EFORCE" name="e-FORCE &#8212; Portail opérateur" processRef="Process_EFORCE"/>
-    <bpmn:participant id="PGOV"   name="e-GOV &#8212; Back-office MINCOMMERCE" processRef="Process_FIMEX"/>
+    <bpmn:participant id="EFORCE" name="Module e-FORCE (opérateur)" processRef="Process_EFORCE"/>
+    <bpmn:participant id="PGOV"   name="e-GUCE - module e-GOV (MINCOMMERCE)" processRef="Process_FIMEX"/>
     <bpmn:messageFlow id="m1" name="Demande d'inscription"  sourceRef="EFORCE" targetRef="S"/>
     <bpmn:messageFlow id="m2" name="Demande de complément"  sourceRef="T6" targetRef="EFORCE"/>
     <bpmn:messageFlow id="m3" name="Réponse de l'opérateur" sourceRef="EFORCE" targetRef="E1"/>
@@ -46,10 +46,10 @@
        donc libelle VERTICAL a gauche, comme le pool e-GOV. -->
   <bpmn:process id="Process_EFORCE" isExecutable="false"/>
 
-  <bpmn:process id="Process_FIMEX" name="Instruction d'une demande FIMEX" isExecutable="false">
+  <bpmn:process id="Process_FIMEX" name="Traitement d'une demande FIMEX" isExecutable="false">
 
     <bpmn:laneSet id="LaneSet_FIMEX">
-      <bpmn:lane id="L1" name="Système e-GOV">
+      <bpmn:lane id="L1" name="Système">
         <bpmn:flowNodeRef>S</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T6</bpmn:flowNodeRef>
@@ -208,18 +208,6 @@
     </bpmn:userTask>
 
     <!-- ========================= ANNOTATIONS ============================= -->
-    <bpmn:textAnnotation id="A1">
-      <bpmn:text>Cotation automatique, aléatoire et équitable entre les agents actifs</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:textAnnotation id="A2">
-      <bpmn:text>Réglementation FIMEX : pièces exigées, critères de recevabilité</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:textAnnotation id="A3">
-      <bpmn:text>L'attestation signée porte le QR code, le nom du signataire et son cachet</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:association id="as1" sourceRef="A1" targetRef="T1"/>
-    <bpmn:association id="as2" sourceRef="A2" targetRef="T3"/>
-    <bpmn:association id="as3" sourceRef="A3" targetRef="T10"/>
 
     <!-- ======================= FLUX DE SEQUENCE ========================== -->
     <bpmn:sequenceFlow id="f1"     sourceRef="S"   targetRef="T1"/>
@@ -231,7 +219,7 @@
     <bpmn:sequenceFlow id="b_conf" name="Conforme"     sourceRef="G1" targetRef="T8"/>
     <bpmn:sequenceFlow id="f5"     sourceRef="T4"  targetRef="T6"/>
     <bpmn:sequenceFlow id="f6"     sourceRef="T6"  targetRef="E1"/>
-    <bpmn:sequenceFlow id="f7"     name="dossier complété" sourceRef="E1" targetRef="T2"/>
+    <bpmn:sequenceFlow id="f7"     name="Dossier complété" sourceRef="E1" targetRef="T2"/>
     <bpmn:sequenceFlow id="f8"     sourceRef="T5"  targetRef="T7"/>
     <bpmn:sequenceFlow id="f9"     sourceRef="T7"  targetRef="F1"/>
     <bpmn:sequenceFlow id="f10"    sourceRef="T8"  targetRef="T9"/>
@@ -242,6 +230,18 @@
     <bpmn:sequenceFlow id="f13"    sourceRef="T10" targetRef="F2"/>
     <bpmn:sequenceFlow id="f14"    sourceRef="T12" targetRef="T2"/>
 
+    <bpmn:textAnnotation id="A1">
+      <bpmn:text>Cotation automatique, aléatoire et équitable entre les agents actifs</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A2">
+      <bpmn:text>Réglementation FIMEX : pièces exigées, critères de recevabilité</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A3">
+      <bpmn:text>L'attestation signée porte le code QR, le nom du signataire et son cachet</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="as1" sourceRef="A1" targetRef="T1"/>
+    <bpmn:association id="as2" sourceRef="A2" targetRef="T3"/>
+    <bpmn:association id="as3" sourceRef="A3" targetRef="T10"/>
   </bpmn:process>
 
   <!-- =================================================================== -->

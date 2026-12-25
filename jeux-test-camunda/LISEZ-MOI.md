@@ -1,7 +1,7 @@
 # Jeux d'essai Camunda Modeler
 
 Dix processus BPMN 2.0 à mise en page soignée, prêts à
-ouvrir dans **Camunda Modeler** (Fichier → Ouvrir) ou à
+ouvrir dans **Camunda Modeler** (menu Fichier, Ouvrir) ou à
 déposer dans l'application du transformateur
 (`python cli.py servir`). Chaque fichier a sa référence
 experte `.gold` (décisions attendues) :

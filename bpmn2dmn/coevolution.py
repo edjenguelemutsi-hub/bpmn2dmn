@@ -3,40 +3,29 @@
 Traçabilité et co-évolution entre le modèle de processus et le modèle de
 décision.
 
-Le lien entre les deux modèles repose sur trois choses que l'outil écrit
-lui-même : des identifiants stables dans le DMN produit (chaque sommet du
-DRD porte l'identifiant de l'élément BPMN dont il vient : Decision_T3,
-InputData_do_dossier...), un élément de trace dans chaque sommet et chaque
-exigence (élément source, patron, indices), et un fichier de trace à côté
-du DMN (`.trace.json`). Ce module exploite ce lien dans les deux sens.
+Le lien repose sur les identifiants stables du DMN produit (chaque sommet
+porte l'identifiant de l'élément BPMN dont il vient), sur l'élément de
+trace de chaque sommet et de chaque exigence, et sur le fichier
+`.trace.json` écrit à côté du DMN.
 
-  * `synchroniser` (DMN -> BPMN) : le modélisateur a retouché le DRD dans
-    Camunda Modeler (renommé une décision, ajouté une donnée d'entrée,
-    retiré une exigence, écrit les règles d'une table) ; la fonction
-    reporte chaque modification sur le fichier BPMN d'origine, élément par
-    élément, sans toucher au reste du processus, puis rejoue la
-    transformation sur le BPMN obtenu et vérifie qu'elle redonne le DRD
-    modifié : la cohérence est établie, ou l'écart est nommé. Ce qu'un
-    processus ne peut pas exprimer (un rôle qui gouverne une décision et
-    pas une autre) est consigné dans le fichier d'arbitrages plutôt
-    qu'inventé dans le BPMN ; une décision supprimée du DRD n'efface pas
-    la tâche, elle devient un candidat écarté par arbitrage.
+  * `synchroniser` (DMN -> BPMN) reporte sur le fichier BPMN d'origine les
+    modifications faites au DRD, élément par élément, puis rejoue la
+    transformation et vérifie qu'elle redonne le DRD modifié. Ce qu'un
+    processus ne peut pas exprimer est consigné dans les arbitrages ; une
+    décision supprimée du DRD devient un candidat écarté par arbitrage.
 
-  * `impact` (BPMN -> DMN) : le processus a changé ; la fonction compare
-    le DRD que la transformation en tire au DRD précédemment produit et
-    nomme ce qui est invalidé (décision disparue ou renommée, exigence qui
-    n'a plus de support dans le processus), ce qui apparaît et ce qui
-    subsiste.
+  * `impact` (BPMN -> DMN) compare le DRD tiré du processus modifié au DRD
+    précédemment produit : sommets disparus, renommés ou nouveaux,
+    exigences invalidées.
 
-Le fichier BPMN est édité avec lxml pour conserver tout ce qui n'est pas
+Le fichier BPMN est édité avec lxml, ce qui conserve tout ce qui n'est pas
 concerné (espaces de noms, commentaires, attributs des outils, mise en
 page) ; les éléments ajoutés reçoivent une forme DI près de la tâche à
-laquelle ils se rattachent.
+laquelle ils se rattachent. Règles détaillées : TRACABILITE-COEVOLUTION.md.
 """
 from __future__ import annotations
 
 import copy
-import json
 import re
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
@@ -45,11 +34,11 @@ from lxml import etree
 
 from . import feel
 from .inverse import parser_dmn
-from .metamodeles import BKM, DECISION, INPUT_DATA, KNOWLEDGE_SOURCE, Mf
+from .metamodeles import BKM, DECISION, INPUT_DATA, KNOWLEDGE_SOURCE, Mf, Mi
 from .parseur import parser_bpmn
 from .qualification import Arbitrages, normaliser
 from .serialiseur import texte_xml
-from .transformation import transformer
+from .transformation import identifiant_sur, passerelles_de_verdict, transformer
 from .validation import equivalents
 
 NS = {"bpmn": "http://www.omg.org/spec/BPMN/20100524/MODEL",
@@ -62,17 +51,13 @@ ARTEFACTS = ("textAnnotation", "association", "group")
 
 
 def _local(tag) -> str:
+    """Nom local d'une balise lxml ; un commentaire ou une instruction de
+    traitement n'a pas de balise textuelle et rend sa représentation."""
     return tag.split("}")[-1] if isinstance(tag, str) and "}" in tag else str(tag)
 
 
 def _q(prefixe: str, nom: str) -> str:
     return "{%s}%s" % (NS[prefixe], nom)
-
-
-def identifiant_sur(texte: str) -> str:
-    s = re.sub(r"[^A-Za-z0-9_.-]", "_", texte or "")
-    s = re.sub(r"_+", "_", s).strip("_") or "n"
-    return s if re.match(r"[A-Za-z_]", s) else "n" + s
 
 
 @dataclass
@@ -183,11 +168,14 @@ class EditeurBPMN:
         return None
 
     def _forme(self, eid: str, x: float, y: float, w: float, h: float,
-               libelle: bool = False) -> None:
+               libelle: bool = False, marqueur: bool = False) -> None:
         if self.plan is None:
             return
         forme = etree.SubElement(self.plan, _q("bpmndi", "BPMNShape"),
                                  id="di_" + eid, bpmnElement=eid)
+        if marqueur:
+            # le X d'une passerelle exclusive n'est dessiné que sur demande
+            forme.set("isMarkerVisible", "true")
         etree.SubElement(forme, _q("dc", "Bounds"), x=str(round(x)), y=str(round(y)),
                          width=str(round(w)), height=str(round(h)))
         if libelle:
@@ -221,7 +209,7 @@ class EditeurBPMN:
             if t not in ARTEFACTS and t not in ("laneSet", "property", "documentation",
                                                 "extensionElements", "ioSpecification",
                                                 "auditing", "monitoring", "resourceRole",
-                                                "correlationSubscription", "supports")                and not (isinstance(enfant.tag, str) and enfant.tag.startswith("<cyfunction")):
+                                                "correlationSubscription", "supports"):
                 dernier = i
         if dernier is not None:
             processus.insert(dernier + 1, elem)
@@ -478,7 +466,7 @@ class EditeurBPMN:
         if b is not None:
             x, y = self._place_libre(b[0], b[1] + b[3] + 70, 140, 80, (0, 120))
             self._forme(tid, x, y, 140, 80)
-            self._forme(gid, x + 180, y + 15, 50, 50)
+            self._forme(gid, x + 180, y + 15, 50, 50, marqueur=True)
             self._forme(fid_fin, x + 187, y + 110, 36, 36)
             if premier is not None:
                 self._arete(premier.get("id"), [(b[0] + b[2] / 2, b[1] + b[3]), (x + 70, y)])
@@ -491,31 +479,25 @@ class EditeurBPMN:
             self._arete(f_non.get("id"), [(x + 205, y + 65), (x + 205, y + 110)])
         return tid, gid
 
-    def passerelle_apres(self, tid: str) -> Optional[str]:
-        """La première passerelle exclusive ou inclusive qui suit la tâche
-        (en cascade, sans activité intermédiaire)."""
-        vus: Set[str] = set()
-        pile = [f.get("targetRef") for f in self.flux_sortants(tid)]
-        while pile:
-            nid = pile.pop(0)
-            if not nid or nid in vus:
-                continue
-            vus.add(nid)
-            e = self.element(nid)
-            if e is None:
-                continue
-            if _local(e.tag) in ("exclusiveGateway", "inclusiveGateway"):
-                return nid
-            if _local(e.tag) in ("parallelGateway", "complexGateway", "eventBasedGateway"):
-                pile.extend(f.get("targetRef") for f in self.flux_sortants(nid))
-        return None
+    def passerelle_apres(self, tid: str, mi: Optional[Mi] = None) -> Optional[str]:
+        """La première passerelle exclusive ou inclusive de branchement (au
+        moins deux flux sortants) qui suit la tâche, sans activité
+        intermédiaire, une passerelle de convergence étant traversée : celle
+        sur laquelle la transformation construit la table de décision
+        (`transformation.passerelles_de_verdict`). `mi` est la lecture du
+        document en cours ; elle est refaite si elle n'est pas fournie."""
+        if mi is None:
+            mi = parser_bpmn(self.document(), est_texte=True)
+        trouvees = passerelles_de_verdict(mi, tid)
+        return trouvees[0] if trouvees else None
 
     def poser_condition(self, flux, expression: str) -> None:
         for c in flux.findall("bpmn:conditionExpression", NS):
             flux.remove(c)
         if expression:
             cond = etree.SubElement(flux, self._balise("conditionExpression"), language=FEEL_URI)
-            cond.set(_q("xsi", "type"), "%s:tFormalExpression" % (self.prefixe_bpmn or "bpmn"))
+            cond.set(_q("xsi", "type"), ("%s:tFormalExpression" % self.prefixe_bpmn)
+                     if self.prefixe_bpmn else "tFormalExpression")
             cond.text = expression
 
     def texte(self) -> str:
@@ -572,15 +554,7 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
            "renommages": dict(arbitrages.renommages), "noms": dict(arbitrages.noms)}
     corr = _correspondance(mf_mod, mf_ref)
     inverse = {v: k for k, v in corr.items() if v}
-    origine_de: Dict[str, str] = {}        # sommet du DRD modifié -> élément BPMN
-    for nid, ref in corr.items():
-        if ref:
-            origine_de[nid] = mf_ref.noeuds[ref].origine
-        elif mf_mod.noeuds[nid].origine:
-            origine_de[nid] = mf_mod.noeuds[nid].origine
-
-    def note(genre, dmn, bpmn, detail, applique=True, motif=""):
-        rapport.changements.append(Changement(genre, dmn, bpmn, detail, applique, motif))
+    etat = _Synchronisation(mi, mf_mod, mf_ref, ed, arb, corr, inverse, rapport)
 
     # un sommet sans aucune exigence n'a pas d'image dans un processus (T ne
     # crée un sommet que relié à une décision) : signalé, laissé hors de la
@@ -589,11 +563,50 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
     orphelins = [n for n in mf_mod.noeuds.values()
                  if n.type != DECISION and n.id not in relies]
     for n in orphelins:
-        note("orphelin", n.id, "", "« %s » n'est relié à aucune décision dans le DRD" % n.nom,
-             False, "un sommet sans exigence n'a pas d'image dans le processus")
+        etat.note("orphelin", n.id, "",
+                  "« %s » n'est relié à aucune décision dans le DRD" % n.nom,
+                  False, "un sommet sans exigence n'a pas d'image dans le processus")
 
-    # 1. décisions : renommages, ajouts, suppressions ----------------------
-    taches_de: Dict[str, str] = {}          # décision du DRD modifié -> tâche
+    _reporter_decisions(etat)
+    _reporter_donnees(etat)
+    _reporter_exigences(etat)
+    _reporter_sources(etat)
+    _reporter_tables(etat)
+
+    bpmn_prime = ed.document()
+    _verifier_coherence(etat, bpmn_prime, orphelins, ext)
+    rapport.arbitrages = arb
+    rapport.resume = {"changements": len(rapport.changements),
+                      "appliques": sum(1 for c in rapport.changements if c.applique),
+                      "decisions": len(mf_mod.decisions), "exigences": len(mf_mod.arcs)}
+    return bpmn_prime, arb, rapport
+
+
+@dataclass
+class _Synchronisation:
+    """Ce que les étapes de `synchroniser` partagent : les trois modèles,
+    l'éditeur du BPMN, les arbitrages mis à jour, la correspondance entre
+    les sommets des deux DRD et le rapport."""
+    mi: Mi
+    mf_mod: Mf                           # DRD modifié
+    mf_ref: Mf                           # DRD tiré du BPMN d'origine
+    ed: EditeurBPMN
+    arb: Dict                            # arbitrages mis à jour (JSON)
+    corr: Dict[str, Optional[str]]       # sommet modifié -> sommet de référence
+    inverse: Dict[str, str]              # sommet de référence -> sommet modifié
+    rapport: Rapport
+    taches_de: Dict[str, str] = field(default_factory=dict)   # décision modifiée -> tâche
+    objets_de: Dict[str, str] = field(default_factory=dict)   # donnée modifiée -> élément BPMN
+
+    def note(self, genre, dmn, bpmn, detail, applique=True, motif="") -> None:
+        self.rapport.changements.append(
+            Changement(genre, dmn, bpmn, detail, applique, motif))
+
+
+def _reporter_decisions(etat: _Synchronisation) -> None:
+    """Étape 1 : décisions renommées, ajoutées, supprimées."""
+    mi, mf_mod, mf_ref, ed, arb = etat.mi, etat.mf_mod, etat.mf_ref, etat.ed, etat.arb
+    corr, inverse, taches_de, note = etat.corr, etat.inverse, etat.taches_de, etat.note
     for n in mf_mod.decisions:
         ref = corr[n.id]
         if ref:
@@ -633,10 +646,9 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
                 note("ajout-decision", n.id, "", "décision nouvelle « %s »" % n.nom, False,
                      "aucun point d'insertion trouvé dans le processus")
                 continue
-            tid, gid = ed.ajouter_tache_decision(n.nom, ancre, base_id=identifiant_sur(
+            tid, _ = ed.ajouter_tache_decision(n.nom, ancre, base_id=identifiant_sur(
                 n.id.replace("Decision_", "t_", 1) if n.id.startswith("Decision_") else "t_" + n.nom))
             taches_de[n.id] = tid
-            origine_de[n.id] = tid
             note("ajout-decision", n.id, tid,
                  "tâche utilisateur « %s » et passerelle de verdict ajoutées après « %s »"
                  % (n.nom, ed.nom(ancre) or ancre))
@@ -647,8 +659,12 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
                  "décision retirée du DRD : la tâche « %s » reste dans le processus et "
                  "devient un candidat écarté par arbitrage" % n.nom)
 
-    # 2. données d'entrée -------------------------------------------------------
-    objets_de: Dict[str, str] = {}          # donnée du DRD modifié -> élément BPMN
+
+def _reporter_donnees(etat: _Synchronisation) -> None:
+    """Étape 2 : données d'entrée renommées, ajoutées, supprimées."""
+    mf_mod, mf_ref, ed, arb = etat.mf_mod, etat.mf_ref, etat.ed, etat.arb
+    corr, inverse, note = etat.corr, etat.inverse, etat.note
+    taches_de, objets_de = etat.taches_de, etat.objets_de
     for n in mf_mod.inputs:
         ref = corr[n.id]
         if ref:
@@ -708,7 +724,12 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
                  "elle vient d'un événement porteur : retirer la définition de message "
                  "ou de signal à la main")
 
-    # 3. exigences d'information ---------------------------------------------------
+
+def _reporter_exigences(etat: _Synchronisation) -> None:
+    """Étape 3 : exigences d'information ajoutées, puis retirées."""
+    mf_mod, mf_ref, ed = etat.mf_mod, etat.mf_ref, etat.ed
+    corr, inverse, note = etat.corr, etat.inverse, etat.note
+    taches_de, objets_de = etat.taches_de, etat.objets_de
     arcs_ref_mod = {(inverse.get(u), inverse.get(v)) for u, v in mf_ref.arcs}
     for u, v in mf_mod.arcs:
         tu, tv = mf_mod.noeuds[u].type, mf_mod.noeuds[v].type
@@ -761,7 +782,12 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
                  "exigence retirée", False,
                  "la donnée vient d'un événement, d'une annotation ou d'une condition")
 
-    # 4. sources de connaissance et BKM --------------------------------------------
+
+def _reporter_sources(etat: _Synchronisation) -> None:
+    """Étape 4 : sources de connaissance et modèles de connaissance métier
+    (renommages, ajouts, suppressions, exigences qui en partent)."""
+    mf_mod, mf_ref, ed, arb = etat.mf_mod, etat.mf_ref, etat.ed, etat.arb
+    corr, inverse, taches_de, note = etat.corr, etat.inverse, etat.taches_de, etat.note
     for n in mf_mod.sources + mf_mod.bkms:
         ref = corr[n.id]
         cibles = [v for u, v in mf_mod.arcs if u == n.id and v in taches_de]
@@ -840,15 +866,23 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
             note("suppression-source", n.id, "couloir « %s »" % n.nom,
                  "rôle écarté par arbitrage (il applique, il ne gouverne plus)")
 
-    # 5. tables de décision -> conditions des flux ---------------------------------
+
+def _reporter_tables(etat: _Synchronisation) -> None:
+    """Étape 5 : les règles des tables de décision deviennent les
+    conditions des flux sortants de la passerelle de branchement qui suit
+    la tâche."""
+    mf_mod, ed, taches_de, note = etat.mf_mod, etat.ed, etat.taches_de, etat.note
+    mi_courant = None                    # lecture du BPMN en cours d'édition
     for did, table in mf_mod.logique.items():
         if did not in taches_de or not table.get("regles"):
             continue
         tid = taches_de[did]
-        gid = ed.passerelle_apres(tid)
+        if mi_courant is None:
+            mi_courant = parser_bpmn(ed.document(), est_texte=True)
+        gid = ed.passerelle_apres(tid, mi_courant)
         if gid is None:
             note("table", did, tid, "table de décision sans passerelle après la tâche", False,
-                 "aucune passerelle exclusive ou inclusive ne suit la tâche")
+                 "aucune passerelle exclusive ou inclusive de branchement ne suit la tâche")
             continue
         types = {c["variable"]: c.get("type", "string") for c in table.get("entrees", [])}
         flux = ed.flux_sortants(gid)
@@ -876,8 +910,12 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
             note("table", did, gid, "%d condition(s) de flux écrite(s) en FEEL depuis la table "
                  "de décision" % nb)
 
-    # 6. vérification : T(BPMN') = DRD modifié ? -------------------------------------
-    bpmn_prime = ed.document()
+
+def _verifier_coherence(etat: _Synchronisation, bpmn_prime: str, orphelins: List, ext: Set[str]) -> None:
+    """Étape 6 : la transformation du BPMN mis à jour redonne-t-elle le DRD
+    modifié (et ses tables) ? Le verdict est porté au rapport."""
+    mf_mod, ed, arb, rapport = etat.mf_mod, etat.ed, etat.arb, etat.rapport
+    taches_de, note = etat.taches_de, etat.note
     arb_obj = Arbitrages.depuis_json(arb)
     try:
         mf_prime = transformer(parser_bpmn(bpmn_prime, est_texte=True), arb_obj, ext)
@@ -901,13 +939,8 @@ def synchroniser(texte_bpmn: str, texte_dmn: str, arbitrages: Optional[Arbitrage
         rapport.coherent, rapport.ecarts = ok, ecarts
         if mf_mod.logique:
             rapport.tables_coherentes, rapport.ecarts_tables = _comparer_tables(mf_mod, mf_prime)
-    except Exception as e:                              # pragma: no cover
+    except Exception as e:
         rapport.coherent, rapport.ecarts = False, ["transformation du BPMN mis à jour : %s" % e]
-    rapport.arbitrages = arb
-    rapport.resume = {"changements": len(rapport.changements),
-                      "appliques": sum(1 for c in rapport.changements if c.applique),
-                      "decisions": len(mf_mod.decisions), "exigences": len(mf_mod.arcs)}
-    return bpmn_prime, arb, rapport
 
 
 def _apparier_regles(ed: EditeurBPMN, regles: List[Dict], flux: List) -> List[Tuple[Dict, object]]:
@@ -939,18 +972,23 @@ def _apparier_regles(ed: EditeurBPMN, regles: List[Dict], flux: List) -> List[Tu
 def _comparer_tables(mf_mod: Mf, mf_prime: Mf) -> Tuple[bool, List[str]]:
     """Les règles lues du DRD modifié se retrouvent-elles dans les tables
     que T tire du BPMN mis à jour (mêmes cellules, même sortie) ?"""
+    def regles_lues(table: Dict) -> Set[Tuple]:
+        """(cellules renseignées, branche) de chaque règle lue."""
+        return {(tuple(sorted((k, v) for k, v in r["cellules"].items()
+                              if v.strip() not in ("", "-"))),
+                 normaliser(r["branche"]))
+                for r in table["regles"] if r.get("lue")}
+
     ecarts: List[str] = []
     for did, table in mf_mod.logique.items():
-        attendu = {(tuple(sorted((k, v) for k, v in r["cellules"].items() if v.strip() not in ("", "-"))),
-                    normaliser(r["branche"])) for r in table["regles"] if r.get("lue")}
+        attendu = regles_lues(table)
         if not attendu:
             continue
         produit = mf_prime.logique.get(did)
         if produit is None:
             ecarts.append("%s : aucune table produite" % did)
             continue
-        obtenu = {(tuple(sorted((k, v) for k, v in r["cellules"].items() if v.strip() not in ("", "-"))),
-                   normaliser(r["branche"])) for r in produit["regles"] if r.get("lue")}
+        obtenu = regles_lues(produit)
         if attendu - obtenu:
             ecarts.append("%s : règles non retrouvées %s" % (did, sorted(attendu - obtenu)))
     return (not ecarts, ecarts)

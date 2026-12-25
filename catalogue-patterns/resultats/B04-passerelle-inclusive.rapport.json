@@ -16,6 +16,9 @@
   ],
   "points_experts": [],
   "ecartes": [],
+  "noms_suggeres": [
+    "Décider : Contrôles requis"
+  ],
   "acyclique": true,
   "invariants_violes": [],
   "anomalies_source": [],

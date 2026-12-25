@@ -16,7 +16,7 @@
       "id": "Decision_Tache_2",
       "nom": "Calculer le montant des droits",
       "origine": "Tache_2",
-      "motif": "précède une passerelle exclusive ; indice sémantique : score 0.82 (seuil 0.50), proche de « Fixer le montant de l'indemnité » (décision, similarité 0.67) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"
+      "motif": "précède une passerelle exclusive ; indice sémantique : score 0.80 (seuil 0.50), proche de « Estimer le montant de la prime » (décision, similarité 0.72) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"
     }
   ],
   "inputs": [
@@ -52,14 +52,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "suggestions_noms": {
     "Tache_2": "Décider si montant élevé"
   },

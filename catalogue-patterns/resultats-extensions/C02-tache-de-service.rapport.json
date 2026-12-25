@@ -16,7 +16,7 @@
       "id": "Decision_Tache_4",
       "nom": "Contrôler la cohérence de la déclaration",
       "origine": "Tache_4",
-      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.81 (seuil 0.50), proche de « Contrôler la conformité de la facture » (décision, similarité 0.70) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"
+      "motif": "précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.80 (seuil 0.50), proche de « Contrôler la conformité de la facture » (décision, similarité 0.67) ; tâche de service hors de la définition de référence, retenue par l'extension « definition-etendue »"
     }
   ],
   "inputs": [
@@ -43,14 +43,11 @@
   "extensions": [
     "conditions-passerelle",
     "definition-etendue",
-    "donnees-processus",
-    "evenements-conditionnels",
     "indice-semantique",
     "logique",
-    "noms-suggeres",
     "roles-gouvernants"
   ],
-  "variante": "extensions:conditions-passerelle+definition-etendue+donnees-processus+evenements-conditionnels+indice-semantique+logique+noms-suggeres+roles-gouvernants",
+  "variante": "extensions:conditions-passerelle+definition-etendue+indice-semantique+logique+roles-gouvernants",
   "logique": {
     "Decision_Tache_4": {
       "passerelle": "Demande recevable ?",

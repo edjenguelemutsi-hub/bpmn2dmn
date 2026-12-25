@@ -7,9 +7,9 @@
              id="Definitions_Composition_des_patterns"
              name="Composition des patterns"
              namespace="http://bpmn2dmn/genere"
-             exporter="bpmn2dmn" exporterVersion="1.2.0">
+             exporter="bpmn2dmn" exporterVersion="1.3.0">
   <decision id="Decision_Tache_2" name="Vérifier la complétude du dossier">
-    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.76 (seuil 0.50), proche de « Vérifier l'admissibilité du dossier » (décision, similarité 0.76)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_2" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; indice sémantique : score 0.66 (seuil 0.50), proche de « Consulter le dossier » (non décision, similarité 0.88)"/></extensionElements>
     <informationRequirement id="ir1"><extensionElements><bpmn2dmn:trace pattern="P2"/></extensionElements><requiredInput href="#InputData_Donnee_4"/></informationRequirement>
     <informationRequirement id="ir2"><extensionElements><bpmn2dmn:trace pattern="P3"/></extensionElements><requiredInput href="#InputData_Depart_1"/></informationRequirement>
     <decisionTable id="Decision_Tache_2_table" hitPolicy="UNIQUE">
@@ -22,7 +22,7 @@
     </decisionTable>
   </decision>
   <decision id="Decision_Tache_10" name="Statuer sur l'agrément">
-    <extensionElements><bpmn2dmn:trace source="Tache_10" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.36 (seuil 0.50), proche de « Imprimer l'étiquette du colis » (non décision, similarité 0.48)"/></extensionElements>
+    <extensionElements><bpmn2dmn:trace source="Tache_10" pattern="P1" motif="précède une passerelle exclusive + verbe décisionnel dans le libellé ; mais indice sémantique : score 0.20 (seuil 0.50), proche de « Statuer sur la demande d'agrément » (décision, similarité 0.61)"/></extensionElements>
     <informationRequirement id="ir3"><extensionElements><bpmn2dmn:trace pattern="P4"/></extensionElements><requiredDecision href="#Decision_Tache_2"/></informationRequirement>
     <authorityRequirement id="ar1"><extensionElements><bpmn2dmn:trace pattern="P5"/></extensionElements><requiredAuthority href="#KnowledgeSource_role_Chef_de_service"/></authorityRequirement>
     <authorityRequirement id="ar2"><extensionElements><bpmn2dmn:trace pattern="P6"/></extensionElements><requiredAuthority href="#KnowledgeSource_Annotation_13"/></authorityRequirement>

@@ -1,17 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-La transformation T : Mi -> Mf, algorithme de référence raffiné.
+La transformation T : Mi -> Mf, algorithme raffiné.
 
-Les six patterns P1..P6 sont appliqués avec les quatre raffinements du
-cadre formel : le prédicat de corroboration kappa, DA* = {a ∈ DA | κ(a)},
+Les patrons P1 à P6 (P7 en extension) sont appliqués avec les quatre
+raffinements du cadre formel : le prédicat de corroboration kappa, DA* = {a ∈ DA | κ(a)},
 les candidats non corroborés étant soumis à l'expert et non supprimés ;
 P2 raffiné, qui exclut des données d'entrée les sorties de décisions
 Outs(DA*) ; P4 raffiné (« ordonner n'est pas alimenter »), où l'arc d1 -> d2
 exige a1 ⪯_s a2 et Outs(a1) ∩ Ins(a2) non vide ; enfin les fonctions de
 qualification omega (P5) et gamma (P6), proposées, tracées et arbitrables.
 Delta et iota sont injectives : un nœud déjà créé n'est jamais dupliqué.
+Depuis la version 1.3.0, trois généralisations font partie de l'algorithme
+raffiné : les données déclarées par le processus sont des objets de données
+(P2), un événement conditionnel est porteur de données (P3), et une décision
+retenue par la seule position reçoit une suggestion de nom (delta).
 
-La fonction `transformer` déroule l'algorithme ligne à ligne ; chaque étape
+La fonction `transformer` déroule l'algorithme du mémoire (les numéros de
+lignes en commentaire sont ceux de cet algorithme) ; chaque étape
 est une méthode de `_Construction`, qui porte l'état partagé (Mi, Mf en
 cours, arbitrages, registres d'injectivité et graphes précalculés).
 """
@@ -117,14 +122,14 @@ class _Atteignabilite:
 def transformer(mi: Mi, arbitrages: Arbitrages = VIDE,
                 extensions: Iterable[str] = frozenset()) -> Mf:
     """Exécute la transformation T : Mi -> Mf. Sans extension, c'est
-    l'algorithme de référence ; chaque extension (voir extensions.py)
+    l'algorithme raffiné ; chaque extension (voir extensions.py)
     ajoute une règle, activable une à une."""
     ext = normaliser_extensions(list(extensions)) if extensions else frozenset()
     if "indice-semantique" in ext:
         from . import semantique
         if not semantique.disponible():
             raise ValueError(semantique.motif_indisponible())
-    construction = _Construction(_mi_etendu(mi, ext), arbitrages, ext)
+    construction = _Construction(_mi_generalise(mi), arbitrages, ext)
 
     candidats = construction.extraire_candidats()          # lignes 2 à 4 : DA
     retenus = construction.corroborer(candidats)            # DA* = {a ∈ DA | κ(a)}
@@ -139,47 +144,48 @@ def transformer(mi: Mi, arbitrages: Arbitrages = VIDE,
         construction.relier_conditions(aid, did)            # P7 (extension)
 
     construction.relier_decisions_amont(retenus)            # lignes 21 à 30 : P4
-    construction.suggerer_noms(retenus)                     # extension
+    construction.suggerer_noms(retenus)                     # noms suggérés (delta)
     construction.preparer_logique(retenus)                  # extension
     construction.dedoublonner_points_experts()
     construction.mf.extensions = tuple(sorted(ext))
     return construction.mf
 
 
-def _mi_etendu(mi: Mi, ext: FrozenSet[str]) -> Mi:
-    """Les extensions « donnees-processus » et « evenements-conditionnels »
-    élargissent la lecture du modèle : elles travaillent sur une copie de
-    Mi, le modèle lu par le parseur restant celui de référence."""
-    if not ({"donnees-processus", "evenements-conditionnels"} & ext):
+def _mi_generalise(mi: Mi) -> Mi:
+    """Deux généralisations de la lecture du modèle, intégrées à
+    l'algorithme raffiné depuis la version 1.3.0 : une donnée déclarée par
+    le processus (ioSpecification) et lue ou écrite par une association est
+    un objet de données (P2) ; un événement à définition conditionnelle est
+    porteur de données (P3). La transformation travaille sur une copie de
+    Mi, le modèle lu par le parseur restant intact ; sans donnée de
+    processus ni événement conditionnel, Mi est rendu tel quel."""
+    conditionnels = [eid for eid, definitions in mi.definitions_evenements.items()
+                     if "conditionalEventDefinition" in definitions
+                     and eid in mi.noeuds and not mi.noeuds[eid].porteur_donnees]
+    adoptees = {x for flux in mi.flux_donnees_ecartes for x in flux
+                if x in mi.donnees_processus and x not in mi.donnees}
+    if not conditionnels and not adoptees:
         return mi
     m = copy.copy(mi)
     m.noeuds = dict(mi.noeuds)
     m.donnees = dict(mi.donnees)
     m.flux_donnees = list(mi.flux_donnees)
-    m.anomalies = list(mi.anomalies)
-    if "donnees-processus" in ext:
-        adoptees: Set[str] = set()
-        for s, t in mi.flux_donnees_ecartes:
-            for x in (s, t):
-                if x in mi.donnees_processus and x not in m.donnees:
-                    m.donnees[x] = NoeudDonnees(
-                        id=x, categorie="objet",
-                        nom=mi.donnees_processus[x] or x)
-                    adoptees.add(x)
-        connus = set(m.noeuds) | set(m.donnees)
-        for s, t in mi.flux_donnees_ecartes:
-            if s in connus and t in connus and (s, t) not in m.flux_donnees:
-                m.flux_donnees.append((s, t))
-        m.anomalies = [a for a in m.anomalies
-                       if not any("« %s »" % x in a for x in adoptees)]
-    if "evenements-conditionnels" in ext:
-        for eid, definitions in mi.definitions_evenements.items():
-            n = m.noeuds.get(eid)
-            if n is not None and not n.porteur_donnees \
-               and "conditionalEventDefinition" in definitions:
-                n2 = copy.copy(n)
-                n2.porteur_donnees = True
-                m.noeuds[eid] = n2
+    for s, t in mi.flux_donnees_ecartes:                    # données du processus
+        for x in (s, t):
+            if x in adoptees and x not in m.donnees:
+                m.donnees[x] = NoeudDonnees(
+                    id=x, categorie="objet",
+                    nom=mi.donnees_processus[x] or x)
+    connus = set(m.noeuds) | set(m.donnees)
+    for s, t in mi.flux_donnees_ecartes:
+        if s in connus and t in connus and (s, t) not in m.flux_donnees:
+            m.flux_donnees.append((s, t))
+    m.anomalies = [a for a in mi.anomalies
+                   if not any("« %s »" % x in a for x in adoptees)]
+    for eid in conditionnels:                               # événements conditionnels
+        n = copy.copy(mi.noeuds[eid])
+        n.porteur_donnees = True
+        m.noeuds[eid] = n
     return m
 
 
@@ -218,6 +224,30 @@ def _variables_condition(texte: str) -> List[str]:
     return vus
 
 
+def passerelles_de_verdict(mi: Mi, aid: str, successeurs=None) -> List[str]:
+    """Les passerelles exclusives ou inclusives de branchement (au
+    moins deux flux sortants) qui suivent l'activité, en cascade (une
+    passerelle peut en alimenter une autre). Une passerelle qui ne fait
+    que réunir des branches est traversée sans être retenue. La table de
+    décision est construite sur la première, et la co-évolution y reporte
+    les règles (`coevolution.EditeurBPMN.passerelle_apres`)."""
+    successeurs = successeurs or mi.successeurs
+    trouvees: List[str] = []
+    pile = list(successeurs(aid))
+    vus: Set[str] = set()
+    while pile:
+        g = pile.pop(0)
+        n = mi.noeuds.get(g)
+        if g in vus or n is None or n.nature != "passerelle":
+            continue
+        vus.add(g)
+        if (n.type in ("exclusiveGateway", "inclusiveGateway")
+                and len(successeurs(g)) >= 2):
+            trouvees.append(g)
+        pile.extend(successeurs(g))
+    return trouvees
+
+
 class _Construction:
     """État partagé d'une exécution de T et ses étapes."""
 
@@ -246,9 +276,8 @@ class _Construction:
     # ------------------------------------------------------------------
     def extraire_candidats(self) -> List[str]:
         """DA : les activités de type décisionnel selon la définition de
-        référence. Une tâche de
-        service ou un appel d'activité corroborés sont hors de la définition
-        de référence : ils sont signalés au titre d'OS1, non retenus."""
+        référence. Une tâche de service ou un appel d'activité corroborés
+        sont hors de cette définition : signalés, non retenus."""
         mi, mf = self.mi, self.mf
         DA: List[str] = []
         for aid, a in mi.activites.items():
@@ -328,7 +357,7 @@ class _Construction:
                     cle=aid, categorie="candidat", objet=_libelle(a.nom, aid),
                     motif=base + " : ni verbe de décision dans son nom, ni "
                           "passerelle de choix à sa suite, mais son libellé est "
-                          "jugé décisionnel (%s) — est-ce une décision ?"
+                          "jugé décisionnel (%s). Est-ce une décision ?"
                           % self._motif_semantique(a.nom),
                     proposition="décision (indice sémantique)"))
             else:
@@ -342,7 +371,7 @@ class _Construction:
                     cle=aid, categorie="candidat", objet=_libelle(a.nom, aid),
                     motif=base + " : rien n'indique qu'une décision y est prise "
                           "(pas de verbe de décision dans son nom, pas de "
-                          "passerelle de choix à sa suite%s) — est-ce une "
+                          "passerelle de choix à sa suite%s). Est-ce une "
                           "décision ?" % complement))
         return DA_etoile
 
@@ -395,7 +424,7 @@ class _Construction:
                    for a2 in self.producteurs.get(dnid, ()))
 
     def _ajouter_arc(self, u: str, v: str, pattern: str) -> None:
-        """Arc u -> v de E_f, tracé par son pattern ; jamais dupliqué."""
+        """Arc u -> v de E_f, tracé par son patron ; jamais dupliqué."""
         arc = (u, v)
         if arc not in self.mf.arcs:
             self.mf.arcs.append(arc)
@@ -447,9 +476,9 @@ class _Construction:
 
     def relier_evenements(self, aid: str, did: str) -> None:
         """P3 : seuls les événements porteurs (définition message ou signal)
-        produisent une donnée d'entrée ; une frontière non interruptrice
+        produisent une donnée d'entrée ; une frontière non interruptive
         non porteuse (minuterie...) ne produit rien. Le suffixe
-        « (optionnel) » marque les frontières non interruptrices porteuses
+        « (optionnel) » marque les frontières non interruptives porteuses
         (cas « Free time slot » du modèle BPCO)."""
         mi, mf = self.mi, self.mf
         for eid in self.evenements_de.get(aid, ()):
@@ -554,7 +583,8 @@ class _Construction:
                     mf.a_confirmer.append(PointExpert(
                         cle=anid, categorie="annotation", objet=court,
                         motif="proposée comme MODÈLE DE CONNAISSANCE MÉTIER "
-                              "(règle exécutable)",
+                              "(elle énonce une règle, dont la logique reste "
+                              "à écrire)",
                         proposition="BKM"))
             elif verdict == "non":
                 mf.ecartes.append(PointExpert(
@@ -571,22 +601,9 @@ class _Construction:
     # extensions : conditions des passerelles, noms suggérés, logique
     # ------------------------------------------------------------------
     def _passerelles_de_verdict(self, aid: str) -> List[str]:
-        """Les passerelles exclusives ou inclusives qui suivent l'activité,
-        en cascade (une passerelle peut en alimenter une autre)."""
-        mi = self.mi
-        trouvees: List[str] = []
-        pile = list(self.sequence.successeurs(aid))
-        vus: Set[str] = set()
-        while pile:
-            g = pile.pop(0)
-            n = mi.noeuds.get(g)
-            if g in vus or n is None or n.nature != "passerelle":
-                continue
-            vus.add(g)
-            if n.type in ("exclusiveGateway", "inclusiveGateway"):
-                trouvees.append(g)
-            pile.extend(self.sequence.successeurs(g))
-        return trouvees
+        """Les passerelles de branchement qui suivent l'activité (voir
+        `passerelles_de_verdict`), sur le graphe de séquence précalculé."""
+        return passerelles_de_verdict(self.mi, aid, self.sequence.successeurs)
 
     def relier_conditions(self, aid: str, did: str) -> None:
         """P7 (extension « conditions-passerelle ») : les variables lues
@@ -632,11 +649,9 @@ class _Construction:
                             proposition="I"))
 
     def suggerer_noms(self, DA_etoile: List[str]) -> None:
-        """Extension « noms-suggeres » : une décision retenue par la seule
-        position reçoit un nom proposé d'après la question de la passerelle
-        qui la suit ; delta n'est modifié que par un renommage de l'expert."""
-        if "noms-suggeres" not in self.ext:
-            return
+        """Une décision retenue par la seule position reçoit un nom proposé
+        d'après la question de la passerelle qui la suit ; delta n'est
+        modifié que par un renommage de l'expert."""
         mi, mf = self.mi, self.mf
         for aid in DA_etoile:
             indices = kappa(mi, aid)
@@ -657,18 +672,10 @@ class _Construction:
 
     def preparer_logique(self, DA_etoile: List[str]) -> None:
         """Extension « logique » : pour chaque décision suivie d'une
-        passerelle, la table de décision tirée des flux sortants. Les
-        branches donnent les valeurs de sortie (libellé du flux, à défaut
-        nom du nœud cible) ; les conditions écrites sur les flux, lues par
-        le module `feel`, donnent les colonnes d'entrée (une par variable)
-        et les cellules de chaque règle en tests unaires FEEL ; une
-        condition non lue laisse ses cellules à compléter (« - ») et reste
-        en description ; le flux par défaut devient une dernière règle sans
-        condition, la politique passant alors de UNIQUE à FIRST. Sans
-        aucune condition, une passerelle qui pose une question fermée
-        (branches oui/non) donne une colonne booléenne nommée d'après la
-        question. Le DRD (V_f, E_f) reste identique ; le sérialiseur écrit
-        la table."""
+        passerelle, la table de décision tirée des flux sortants (branches
+        en sortie, conditions des flux en colonnes et en règles). Le DRD
+        (V_f, E_f) reste identique ; le sérialiseur écrit la table.
+        Règle détaillée : EXTENSIONS-ALGORITHME.md, section 4."""
         if "logique" not in self.ext:
             return
         mi, mf = self.mi, self.mf
@@ -689,7 +696,7 @@ class _Construction:
         """P4 raffiné : l'arc d2 -> d exige a2 ⪯_s a (atteignabilité) et
         Outs(a2) ∩ Ins(a) non vide (« ordonner n'est pas alimenter »).
 
-        Garde d'acyclicité de l'algorithme de référence : un arc P4 qui
+        Garde d'acyclicité de l'algorithme raffiné : un arc P4 qui
         fermerait un circuit entre décisions n'est pas ajouté, le circuit
         est signalé à l'expert qui tranche le sens réel de la dépendance.
         Seuls les arcs P4 peuvent créer un cycle, les autres sommets n'ayant
@@ -712,12 +719,12 @@ class _Construction:
                 if _fermerait_un_cycle(adj_decisions, d2, did):
                     mf.a_confirmer.append(PointExpert(
                         cle="circuit:%s>%s" % (a2id, aid), categorie="circuit",
-                        objet="%s ⇄ %s" % (mf.noeuds[d2].nom,
-                                           mf.noeuds[did].nom),
+                        objet="%s et %s" % (mf.noeuds[d2].nom,
+                                            mf.noeuds[did].nom),
                         motif="ces deux décisions semblent dépendre l'une de "
                               "l'autre (chacune produit une donnée que l'autre "
                               "lit) ; un modèle de décision ne peut pas "
-                              "contenir de boucle — le lien « %s → %s » a été "
+                              "contenir de boucle. Le lien « %s → %s » a été "
                               "écarté : lequel des deux sens est le bon ?"
                               % (mf.noeuds[d2].nom, mf.noeuds[did].nom)))
                     continue
@@ -872,8 +879,6 @@ class _TableDecision:
         if any(r["defaut"] for r in self.regles):
             self.regles.sort(key=lambda r: 1 if r["defaut"] else 0)
             self.politique = "FIRST"
-        elif not all(r["lue"] for r in self.regles):
-            self.politique = "UNIQUE"
 
     def as_dict(self) -> Dict:
         return {"passerelle": self.passerelle, "passerelle_id": self.g,
