@@ -31,8 +31,9 @@ If this tool helps your work, please cite the article above and the software:
 
 > F. Edjenguele, R. Djeumen. *bpmn2dmn* (version 1.3.3). Zenodo, 2026.
 > https://doi.org/10.5281/zenodo.23736473
-> (concept DOI, resolving to the latest deposited version; versions 1.3.0 to 1.3.3 have no
-> DOI of their own yet; version 1.2.0: https://doi.org/10.5281/zenodo.24089310;
+> (concept DOI, resolving to the latest deposited version; version 1.3.3:
+> https://doi.org/10.5281/zenodo.25631855; versions 1.3.0 to 1.3.2 were not deposited
+> separately; version 1.2.0: https://doi.org/10.5281/zenodo.24089310;
 > version 1.0.0, the version of the article's first submission: https://doi.org/10.5281/zenodo.23736474)
 
 A BibTeX entry is available through the "Cite this repository" button of GitHub (file
